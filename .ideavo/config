@@ -39,7 +39,6 @@
   "cleanupFiles": [
     "node_modules",
     ".next",
-    ".env",
     "next-env.d.ts",
     "tsconfig.tsbuildinfo",
     "npm-debug.log",
