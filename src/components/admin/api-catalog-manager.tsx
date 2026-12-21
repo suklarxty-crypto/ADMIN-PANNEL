@@ -223,7 +223,7 @@ export function ApiCatalogManager() {
             providerId: form.providerId || null,
             description:
               form.description ||
-              (editing ? undefined : "Zenith API Cloud endpoint."),
+              (editing ? undefined : "ANSH AFT API PANNEL endpoint."),
           }),
         },
       );

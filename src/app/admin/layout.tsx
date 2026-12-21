@@ -22,7 +22,7 @@ export default async function AdminLayout({
 
   return (
     <div className="flex min-h-screen bg-[var(--color-background)]">
-      <Sidebar groups={ADMIN_NAV} brand="Zenith Admin" />
+      <Sidebar groups={ADMIN_NAV} brand="ANSH AFT Admin" />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar
           userName={session.name}

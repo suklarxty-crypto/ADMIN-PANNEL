@@ -350,7 +350,7 @@ export function ApiCreateForm() {
               rows={4}
               font-mono="true"
               className="font-mono text-[11px]"
-              placeholder={'curl -H "Authorization: Bearer zcloud_live_..." \\\n  "https://api.zenith.cloud/api/v1/weather?lat=28.61&lon=77.21"'}
+              placeholder={'curl -H "Authorization: Bearer ansh_live_..." \\\n  "https://api.example.com/api/v1/weather?lat=28.61&lon=77.21"'}
             />
           </div>
           <div>

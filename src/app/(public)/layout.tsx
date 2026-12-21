@@ -1,4 +1,5 @@
-import { PublicFooter, PublicNav } from "@/components/layout/public-nav";
+import { SiteFooter } from "@/components/public/site-footer";
+import { SiteHeader } from "@/components/public/site-header";
 
 export default function PublicLayout({
   children,
@@ -7,9 +8,9 @@ export default function PublicLayout({
 }) {
   return (
     <div className="flex min-h-screen flex-col bg-[var(--color-background)]">
-      <PublicNav />
+      <SiteHeader />
       <main className="flex-1">{children}</main>
-      <PublicFooter />
+      <SiteFooter />
     </div>
   );
 }

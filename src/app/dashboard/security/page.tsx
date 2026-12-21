@@ -41,10 +41,7 @@ export default function CustomerSecurityPage() {
       setSessions(
         ((list.data ?? []) as unknown as SessionRow[]).map((row) => ({
           ...row,
-          createdAt:
-            row.createdAt instanceof Date
-              ? row.createdAt.toISOString()
-              : String(row.createdAt),
+          createdAt: new Date(row.createdAt).toISOString(),
         })),
       );
 

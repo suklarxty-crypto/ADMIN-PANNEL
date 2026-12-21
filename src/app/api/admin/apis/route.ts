@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { apiCatalog } from "@/lib/schema";
 import { requireAdminApi, serverError } from "@/lib/api";
 import { z } from "zod";
-import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import crypto from "node:crypto";
 import { writeAudit } from "@/lib/audit";
 import { slugify } from "@/lib/utils";
@@ -134,7 +134,7 @@ export async function DELETE(request: Request) {
 
   const deleted = await db
     .delete(apiCatalog)
-    .where(sql`${apiCatalog.id} = ANY(${ids})`)
+    .where(inArray(apiCatalog.id, ids))
     .returning({ id: apiCatalog.id });
 
   await writeAudit({

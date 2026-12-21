@@ -7,7 +7,7 @@ import { getSessionInfo } from "@/lib/session";
 
 export const metadata: Metadata = {
   title: "Admin sign in",
-  description: "Restricted administrator access for Zenith API Cloud.",
+  description: "Restricted administrator access for ANSH AFT API PANNEL.",
 };
 
 export default async function AdminLoginPage() {
@@ -27,7 +27,7 @@ export default async function AdminLoginPage() {
             <ShieldCheck className="h-6 w-6 text-white" />
           </div>
           <h1 className="text-xl font-semibold tracking-tight text-[var(--color-foreground)]">
-            Zenith Control
+            ANSH AFT Control
           </h1>
           <p className="mt-1 text-sm text-[var(--color-muted)]">
             Restricted administrator access

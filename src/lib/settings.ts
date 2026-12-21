@@ -112,7 +112,7 @@ export async function saveMaintenance(
 export async function ensureDefaultSettings() {
   await db.execute(sql`
     insert into system_settings (key, value, description, updated_at)
-    values ('platform.name', '"Zenith API Cloud"'::jsonb, 'Platform name', now())
+    values ('platform.name', '"ANSH AFT API PANNEL"'::jsonb, 'Platform name', now())
     on conflict (key) do nothing
   `);
 }

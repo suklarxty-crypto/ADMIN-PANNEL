@@ -25,7 +25,7 @@ export function PublicNav() {
             Z
           </span>
           <span className="text-sm font-semibold tracking-tight">
-            Zenith API Cloud
+            ANSH AFT API PANNEL
           </span>
         </Link>
 
@@ -97,7 +97,7 @@ export function PublicFooter() {
   return (
     <footer className="border-t border-[var(--color-border)] bg-[var(--color-surface)]">
       <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-xs text-[var(--color-subtle)] sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <p>© {new Date().getFullYear()} Zenith API Cloud. All rights reserved.</p>
+        <p>© {new Date().getFullYear()} ANSH AFT API PANNEL. All rights reserved.</p>
         <div className="flex gap-4">
           <Link href="/pricing" className="hover:text-[var(--color-foreground)]">
             Pricing

@@ -4,10 +4,12 @@ import { db } from "./db";
 import {
   apiCatalog,
   apiProviders,
+  coupons,
   planApiAccess,
   plans,
   systemSettings,
 } from "./schema";
+import { publicBaseUrl } from "./brand";
 
 /**
  * Idempotent seed. Populates the provider registry, the public API catalog
@@ -114,7 +116,7 @@ const apis: ApiSeed[] = [
       { name: "current", type: "string", description: "Comma separated current fields." },
     ],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/weather?lat=28.61&lon=77.21"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/weather?lat=28.61&lon=77.21"',
     responseExample:
       '{\n  "data": { "current": { "temperature_2m": 27.4 } },\n  "meta": { "request_id": "b1f0…" }\n}',
     documentation:
@@ -144,7 +146,7 @@ const apis: ApiSeed[] = [
       { name: "forecast_days", type: "number", description: "Number of days to forecast." },
     ],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/weather-forecast?lat=28.61&lon=77.21&forecast_days=7"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/weather-forecast?lat=28.61&lon=77.21&forecast_days=7"',
     responseExample: '{\n  "data": { "daily": { "time": ["2026-01-01"] } }\n}',
     documentation: "Daily aggregates include temperature, precipitation and wind.",
   },
@@ -171,7 +173,7 @@ const apis: ApiSeed[] = [
     ],
     optionalParams: [{ name: "daily", type: "string" }],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/weather-history?lat=28.61&lon=77.21&start_date=2026-01-01&end_date=2026-01-31"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/weather-history?lat=28.61&lon=77.21&start_date=2026-01-01&end_date=2026-01-31"',
     responseExample: '{\n  "data": { "daily": { "time": [] } }\n}',
     documentation: "Archive coverage depends on the upstream provider.",
   },
@@ -196,7 +198,7 @@ const apis: ApiSeed[] = [
     ],
     optionalParams: [{ name: "hourly", type: "string" }],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/air-quality?lat=28.61&lon=77.21"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/air-quality?lat=28.61&lon=77.21"',
     responseExample: '{\n  "data": { "hourly": { "pm10": [] } }\n}',
     documentation: "European AQI scale, reported per hour.",
   },
@@ -218,7 +220,7 @@ const apis: ApiSeed[] = [
     requiredParams: [{ name: "username", type: "string" }],
     optionalParams: [],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/github?username=octocat"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/github?username=octocat"',
     responseExample: '{\n  "data": { "login": "octocat", "public_repos": 8 }\n}',
     documentation: "Unauthenticated calls are limited by the upstream provider.",
   },
@@ -243,7 +245,7 @@ const apis: ApiSeed[] = [
     ],
     optionalParams: [],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/github-repository?owner=vercel&repo=next.js"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/github-repository?owner=vercel&repo=next.js"',
     responseExample: '{\n  "data": { "stargazers_count": 128000 }\n}',
     documentation: "Pass owner and repo as separate query parameters.",
   },
@@ -267,7 +269,7 @@ const apis: ApiSeed[] = [
     ],
     optionalParams: [{ name: "state", type: "string" }],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/github-issues?owner=vercel&repo=next.js&state=open"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/github-issues?owner=vercel&repo=next.js&state=open"',
     responseExample: '{\n  "data": [ { "number": 1, "title": "…" } ]\n}',
     documentation: "List only; mutations are not exposed through the gateway.",
   },
@@ -291,7 +293,7 @@ const apis: ApiSeed[] = [
     ],
     optionalParams: [],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/github-releases?owner=vercel&repo=next.js"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/github-releases?owner=vercel&repo=next.js"',
     responseExample: '{\n  "data": [ { "tag_name": "v15.0.0" } ]\n}',
     documentation: "Returns the ten most recent releases.",
   },
@@ -312,7 +314,7 @@ const apis: ApiSeed[] = [
     requiredParams: [{ name: "username", type: "string" }],
     optionalParams: [],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/github-gists?username=octocat"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/github-gists?username=octocat"',
     responseExample: '{\n  "data": [ { "id": "abc123" } ]\n}',
     documentation: "Public gists only.",
   },
@@ -334,7 +336,7 @@ const apis: ApiSeed[] = [
     requiredParams: [{ name: "postcode", type: "string" }],
     optionalParams: [],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/pincode?postcode=SW1A1AA"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/pincode?postcode=SW1A1AA"',
     responseExample:
       '{\n  "data": { "result": { "parish": "Westminster" } }\n}',
     documentation: "Accepts the postcode with or without a space.",
@@ -356,7 +358,7 @@ const apis: ApiSeed[] = [
     requiredParams: [{ name: "postcodes", type: "string", description: "Comma separated postcodes." }],
     optionalParams: [],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/postcode-bulk?postcodes=SW1A1AA,EC1A1BB"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/postcode-bulk?postcodes=SW1A1AA,EC1A1BB"',
     responseExample: '{\n  "data": { "result": [] }\n}',
     documentation: "Up to 100 postcodes per request.",
   },
@@ -378,7 +380,7 @@ const apis: ApiSeed[] = [
     requiredParams: [{ name: "ifsc", type: "string" }],
     optionalParams: [],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/ifsc?ifsc=HDFC0000001"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/ifsc?ifsc=HDFC0000001"',
     responseExample: '{\n  "data": { "BANK": "HDFC Bank", "BRANCH": "Main" }\n}',
     documentation: "Lookup is case-insensitive.",
   },
@@ -399,7 +401,7 @@ const apis: ApiSeed[] = [
     requiredParams: [{ name: "bank_code", type: "string" }],
     optionalParams: [],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/ifsc-bank?bank_code=HDFC"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/ifsc-bank?bank_code=HDFC"',
     responseExample: '{\n  "data": [ { "IFSC": "HDFC0000001" } ]\n}',
     documentation: "Returns the full branch directory for a bank.",
   },
@@ -421,7 +423,7 @@ const apis: ApiSeed[] = [
     requiredParams: [{ name: "prompt", type: "string" }],
     optionalParams: [{ name: "size", type: "string" }],
     requestExample:
-      'curl -X POST -H "Authorization: Bearer zcloud_live_..." -H "Content-Type: application/json" \\\n  -d \'{"prompt":"a neon city"}\' "https://api.zenith.cloud/api/v1/image-generation"',
+      'curl -X POST -H "Authorization: Bearer ansh_live_..." -H "Content-Type: application/json" \\\n  -d \'{"prompt":"a neon city"}\' "https://api.example.com/api/v1/image-generation"',
     responseExample: '{\n  "data": { "url": "https://…" }\n}',
     documentation:
       "Requires a provider key configured in Provider Secrets before traffic is served.",
@@ -446,7 +448,7 @@ const apis: ApiSeed[] = [
     ],
     optionalParams: [],
     requestExample:
-      'curl -X POST -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/image-edits"',
+      'curl -X POST -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/image-edits"',
     responseExample: '{\n  "data": { "url": "https://…" }\n}',
     documentation: "Requires a provider key configured in Provider Secrets.",
   },
@@ -467,7 +469,7 @@ const apis: ApiSeed[] = [
     requiredParams: [{ name: "image", type: "string" }],
     optionalParams: [{ name: "n", type: "number" }],
     requestExample:
-      'curl -X POST -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/image-variations"',
+      'curl -X POST -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/image-variations"',
     responseExample: '{\n  "data": [ { "url": "https://…" } ]\n}',
     documentation: "Requires a provider key configured in Provider Secrets.",
   },
@@ -488,7 +490,7 @@ const apis: ApiSeed[] = [
     requiredParams: [{ name: "q", type: "string" }],
     optionalParams: [{ name: "format", type: "string" }],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/geocode?q=New+York"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/geocode?q=New+York"',
     responseExample: '{\n  "data": [ { "lat": "40.7127" } ]\n}',
     documentation: "Uses the public OpenStreetMap Nominatim service.",
   },
@@ -512,7 +514,7 @@ const apis: ApiSeed[] = [
     ],
     optionalParams: [],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/reverse-geocode?lat=40.71&lon=-74.00"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/reverse-geocode?lat=40.71&lon=-74.00"',
     responseExample: '{\n  "data": { "display_name": "New York, USA" }\n}',
     documentation: "Uses the public OpenStreetMap Nominatim service.",
   },
@@ -533,7 +535,7 @@ const apis: ApiSeed[] = [
     requiredParams: [],
     optionalParams: [],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/countries"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/countries"',
     responseExample: '{\n  "data": [ { "cca3": "IND" } ]\n}',
     documentation: "Full reference list of countries.",
   },
@@ -554,7 +556,7 @@ const apis: ApiSeed[] = [
     requiredParams: [{ name: "code", type: "string" }],
     optionalParams: [],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/country?code=IND"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/country?code=IND"',
     responseExample: '{\n  "data": [ { "name": { "common": "India" } } ]\n}',
     documentation: "Accepts alpha-2 or alpha-3 codes.",
   },
@@ -578,7 +580,7 @@ const apis: ApiSeed[] = [
     ],
     optionalParams: [{ name: "amount", type: "number" }],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/currency-conversion?from=USD&to=INR&amount=100"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/currency-conversion?from=USD&to=INR&amount=100"',
     responseExample: '{\n  "data": { "rates": { "INR": 83.2 } }\n}',
     documentation: "Reference rates published by the European Central Bank.",
   },
@@ -599,7 +601,7 @@ const apis: ApiSeed[] = [
     requiredParams: [],
     optionalParams: [],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/currencies"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/currencies"',
     responseExample: '{\n  "data": { "USD": "US Dollar" }\n}',
     documentation: "Symbol and name for each supported currency.",
   },
@@ -623,7 +625,7 @@ const apis: ApiSeed[] = [
     ],
     optionalParams: [{ name: "base", type: "string" }],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/exchange-history?start_date=2026-01-01&end_date=2026-01-31"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/exchange-history?start_date=2026-01-01&end_date=2026-01-31"',
     responseExample: '{\n  "data": { "rates": { "2026-01-02": { "INR": 83.1 } } }\n}',
     documentation: "Weekends are omitted from the series.",
   },
@@ -644,7 +646,7 @@ const apis: ApiSeed[] = [
     requiredParams: [{ name: "title", type: "string" }],
     optionalParams: [],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/wikipedia-summary?title=Cloud_computing"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/wikipedia-summary?title=Cloud_computing"',
     responseExample: '{\n  "data": { "extract": "Cloud computing is…" }\n}',
     documentation: "Titles are case-insensitive; underscores are accepted.",
   },
@@ -665,7 +667,7 @@ const apis: ApiSeed[] = [
     requiredParams: [{ name: "q", type: "string" }],
     optionalParams: [{ name: "limit", type: "number" }],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/wikipedia-search?q=quantum+computing"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/wikipedia-search?q=quantum+computing"',
     responseExample: '{\n  "data": { "pages": [ { "title": "Quantum computing" } ] }\n}',
     documentation: "Up to 50 results per call.",
   },
@@ -686,7 +688,7 @@ const apis: ApiSeed[] = [
     requiredParams: [{ name: "q", type: "string" }],
     optionalParams: [{ name: "limit", type: "number" }],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/book-search?q=dune"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/book-search?q=dune"',
     responseExample: '{\n  "data": { "docs": [ { "title": "Dune" } ] }\n}',
     documentation: "Search the OpenLibrary catalogue.",
   },
@@ -707,7 +709,7 @@ const apis: ApiSeed[] = [
     requiredParams: [{ name: "id", type: "string" }],
     optionalParams: [],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/book-details?id=OL45804W"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/book-details?id=OL45804W"',
     responseExample: '{\n  "data": { "title": "The Hobbit" }\n}',
     documentation: "Work identifiers look like OL…W.",
   },
@@ -728,7 +730,7 @@ const apis: ApiSeed[] = [
     requiredParams: [],
     optionalParams: [{ name: "seed", type: "string" }],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/random-user?seed=demo"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/random-user?seed=demo"',
     responseExample: '{\n  "data": { "results": [ { "name": { "first": "Ada" } } ] }\n}',
     documentation: "Seeded calls return the same profile.",
   },
@@ -749,7 +751,7 @@ const apis: ApiSeed[] = [
     requiredParams: [{ name: "ip", type: "string" }],
     optionalParams: [],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/ip-geolocation?ip=8.8.8.8"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/ip-geolocation?ip=8.8.8.8"',
     responseExample: '{\n  "data": { "country_code": "US" }\n}',
     documentation: "Public geolocation data, no key required.",
   },
@@ -770,7 +772,7 @@ const apis: ApiSeed[] = [
     requiredParams: [{ name: "zone", type: "string" }],
     optionalParams: [],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/timezone?zone=Asia/Kolkata"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/timezone?zone=Asia/Kolkata"',
     responseExample: '{\n  "data": { "date_time": "2026-01-01 12:00:00" }\n}',
     documentation: "IANA zone identifiers are accepted.",
   },
@@ -794,7 +796,7 @@ const apis: ApiSeed[] = [
     ],
     optionalParams: [],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/holidays?country=IN&year=2026"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/holidays?country=IN&year=2026"',
     responseExample: '{\n  "data": [ { "date": "2026-01-26", "name": "Republic Day" } ]\n}',
     documentation: "Country codes follow ISO 3166-1 alpha-2.",
   },
@@ -818,7 +820,7 @@ const apis: ApiSeed[] = [
     ],
     optionalParams: [],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/exchange-rate?base=USD&symbols=INR"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/exchange-rate?base=USD&symbols=INR"',
     responseExample: '{\n  "data": { "rates": { "INR": 83.2 } }\n}',
     documentation: "Comma separated target symbols.",
   },
@@ -842,7 +844,7 @@ const apis: ApiSeed[] = [
     ],
     optionalParams: [],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/crypto-prices?ids=bitcoin&vs_currencies=usd"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/crypto-prices?ids=bitcoin&vs_currencies=usd"',
     responseExample: '{\n  "data": { "bitcoin": { "usd": 64000 } }\n}',
     documentation: "Comma separated coin identifiers.",
   },
@@ -866,7 +868,7 @@ const apis: ApiSeed[] = [
       { name: "per_page", type: "number" },
     ],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/crypto-market?vs_currency=usd&per_page=10"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/crypto-market?vs_currency=usd&per_page=10"',
     responseExample: '{\n  "data": [ { "id": "bitcoin", "market_cap": 1200000000000 } ]\n}',
     documentation: "Up to 250 coins per page.",
   },
@@ -887,7 +889,7 @@ const apis: ApiSeed[] = [
     requiredParams: [{ name: "query", type: "string" }],
     optionalParams: [{ name: "hitsPerPage", type: "number" }],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/hacker-news?query=nextjs&hitsPerPage=10"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/hacker-news?query=nextjs&hitsPerPage=10"',
     responseExample: '{\n  "data": { "hits": [ { "title": "…" } ] }\n}',
     documentation: "Searches the public Algolia index of Hacker News.",
   },
@@ -908,7 +910,7 @@ const apis: ApiSeed[] = [
     requiredParams: [{ name: "q", type: "string" }],
     optionalParams: [{ name: "site", type: "string" }],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/stackoverflow?q=react+hooks&site=stackoverflow"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/stackoverflow?q=react+hooks&site=stackoverflow"',
     responseExample: '{\n  "data": { "items": [ { "title": "…" } ] }\n}',
     documentation: "Requires an API key for production volume.",
   },
@@ -929,7 +931,7 @@ const apis: ApiSeed[] = [
     requiredParams: [{ name: "package", type: "string" }],
     optionalParams: [],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/npm-package?package=next"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/npm-package?package=next"',
     responseExample: '{\n  "data": { "name": "next", "dist-tags": { "latest": "15.0.0" } }\n}',
     documentation: "Scoped packages use the @scope/name form.",
   },
@@ -950,7 +952,7 @@ const apis: ApiSeed[] = [
     requiredParams: [{ name: "package", type: "string" }],
     optionalParams: [],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/pypi-package?package=requests"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/pypi-package?package=requests"',
     responseExample: '{\n  "data": { "info": { "version": "2.32.0" } }\n}',
     documentation: "Package names are case-insensitive.",
   },
@@ -971,7 +973,7 @@ const apis: ApiSeed[] = [
     requiredParams: [{ name: "id", type: "string" }],
     optionalParams: [],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/youtube-video?id=dQw4w9WgXcQ"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/youtube-video?id=dQw4w9WgXcQ"',
     responseExample: '{\n  "data": { "items": [ { "snippet": { "title": "…" } } ] }\n}',
     documentation: "Requires a YouTube Data API key in Provider Secrets.",
   },
@@ -992,7 +994,7 @@ const apis: ApiSeed[] = [
     requiredParams: [{ name: "id", type: "string" }],
     optionalParams: [],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/youtube-channel?id=UC_xvXGZBOVRCOz3Ai"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/youtube-channel?id=UC_xvXGZBOVRCOz3Ai"',
     responseExample: '{\n  "data": { "items": [ { "statistics": { "subscriberCount": "…" } } ] }\n}',
     documentation: "Requires a YouTube Data API key in Provider Secrets.",
   },
@@ -1013,7 +1015,7 @@ const apis: ApiSeed[] = [
     requiredParams: [{ name: "id", type: "string" }],
     optionalParams: [],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/vimeo-video?id=76979871"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/vimeo-video?id=76979871"',
     responseExample: '{\n  "data": { "name": "…" }\n}',
     documentation: "Requires a Vimeo access token in Provider Secrets.",
   },
@@ -1034,7 +1036,7 @@ const apis: ApiSeed[] = [
     requiredParams: [{ name: "id", type: "string" }],
     optionalParams: [],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/dailymotion-video?id=x8abcd"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/dailymotion-video?id=x8abcd"',
     responseExample: '{\n  "data": { "title": "…" }\n}',
     documentation: "Public metadata only.",
   },
@@ -1058,7 +1060,7 @@ const apis: ApiSeed[] = [
       { name: "limit", type: "number" },
     ],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/earthquakes?minmagnitude=4&limit=10"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/earthquakes?minmagnitude=4&limit=10"',
     responseExample: '{\n  "data": { "features": [ { "id": "us7000abcd" } ] }\n}',
     documentation: "USGS feed, updated every minute.",
   },
@@ -1079,7 +1081,7 @@ const apis: ApiSeed[] = [
     requiredParams: [{ name: "year", type: "number" }],
     optionalParams: [],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/us-holidays?year=2026"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/us-holidays?year=2026"',
     responseExample: '{\n  "data": [ { "date": "2026-07-04", "name": "Independence Day" } ]\n}',
     documentation: "Observed dates are included.",
   },
@@ -1100,7 +1102,7 @@ const apis: ApiSeed[] = [
     requiredParams: [],
     optionalParams: [{ name: "limit", type: "number" }],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/emoji?limit=10"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/emoji?limit=10"',
     responseExample: '{\n  "data": [ { "char": "😀" } ]\n}',
     documentation: "Returns a sample of the emoji catalogue.",
   },
@@ -1121,7 +1123,7 @@ const apis: ApiSeed[] = [
     requiredParams: [{ name: "word", type: "string" }],
     optionalParams: [],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/dictionary?word=zenith"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/dictionary?word=zenith"',
     responseExample: '{\n  "data": [ { "word": "zenith", "meanings": [] } ]\n}',
     documentation: "Returns all senses for the word.",
   },
@@ -1142,7 +1144,7 @@ const apis: ApiSeed[] = [
     requiredParams: [{ name: "ip", type: "string" }],
     optionalParams: [],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/ip-insights?ip=8.8.8.8"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/ip-insights?ip=8.8.8.8"',
     responseExample: '{\n  "data": { "country_name": "United States" }\n}',
     documentation: "Requires an API key in Provider Secrets.",
   },
@@ -1163,9 +1165,645 @@ const apis: ApiSeed[] = [
     requiredParams: [{ name: "base", type: "string" }],
     optionalParams: [{ name: "symbols", type: "string" }],
     requestExample:
-      'curl -H "Authorization: Bearer zcloud_live_..." "https://api.zenith.cloud/api/v1/exchange-rate-host?base=USD&symbols=INR,EUR"',
+      'curl -H "Authorization: Bearer ansh_live_..." "https://api.example.com/api/v1/exchange-rate-host?base=USD&symbols=INR,EUR"',
     responseExample: '{\n  "data": { "rates": { "INR": 83.2 } }\n}',
     documentation: "Requires an API key in Provider Secrets.",
+  },
+];
+
+/**
+ * API scripts supplied by the operator, each deployed as its own upstream
+ * service. Every script expects its own secret: either in the `x-api-key`
+ * header or, for most of them, in a `key` query parameter. The gateway
+ * injects the credential automatically, so customers only ever send their
+ * own ANSH AFT key.
+ */
+type ScriptApiSeed = {
+  id: string;
+  providerId: string;
+  providerName: string;
+  /** Environment variable that holds the deployed base URL of the script. */
+  baseUrlEnv: string;
+  fallbackBaseUrl: string;
+  authMethod: "api_key" | "query_key";
+  name: string;
+  slug: string;
+  description: string;
+  category: string;
+  endpoint: string;
+  httpMethod: string;
+  creditCost: number;
+  rateLimitPerMinute: number;
+  monthlyQuota: number;
+  requiredParams: { name: string; type: string; description?: string }[];
+  optionalParams: { name: string; type: string; description?: string }[];
+  features: string[];
+  useCases: string[];
+  documentation: string;
+};
+
+const scriptApis: ScriptApiSeed[] = [
+  {
+    id: "api_script_bgmi_uid",
+    providerId: "prov_script_bgmi",
+    providerName: "BGMI UID Info",
+    baseUrlEnv: "SCRIPT_BGMI_BASE_URL",
+    fallbackBaseUrl: "https://bgmi.ansh-aft.example",
+    authMethod: "query_key",
+    name: "BGMI UID Player Info",
+    slug: "bgmi-uid-player-info",
+    description:
+      "Player profile, rank and battle statistics for a BGMI / PUBG Mobile UID.",
+    category: "Gaming",
+    endpoint: "/lookup",
+    httpMethod: "GET",
+    creditCost: 2,
+    rateLimitPerMinute: 30,
+    monthlyQuota: 15000,
+    requiredParams: [{ name: "uid", type: "string", description: "Numeric player UID." }],
+    optionalParams: [],
+    features: [
+      "Player profile and level",
+      "Rank and battle statistics",
+      "Cached upstream lookups",
+    ],
+    useCases: [
+      "In-game stat leaderboards",
+      "Player profile verification",
+    ],
+    documentation:
+      "Returns the player record associated with the supplied UID.",
+  },
+  {
+    id: "api_script_email_lookup",
+    providerId: "prov_script_email",
+    providerName: "Email Info",
+    baseUrlEnv: "SCRIPT_EMAIL_BASE_URL",
+    fallbackBaseUrl: "https://email.ansh-aft.example",
+    authMethod: "api_key",
+    name: "Email Address Lookup",
+    slug: "email-address-lookup",
+    description:
+      "Deliverability, provider and disposable-email signals for an email address.",
+    category: "Utility",
+    endpoint: "/",
+    httpMethod: "GET",
+    creditCost: 2,
+    rateLimitPerMinute: 30,
+    monthlyQuota: 15000,
+    requiredParams: [{ name: "email", type: "string" }],
+    optionalParams: [],
+    features: [
+      "Disposable-email detection",
+      "MX and provider signals",
+      "Domain metadata",
+    ],
+    useCases: [
+      "Signup validation",
+      "Lead enrichment",
+      "Fraud screening",
+    ],
+    documentation:
+      "Returns delivery and classification signals for the supplied address.",
+  },
+  {
+    id: "api_script_family_ration",
+    providerId: "prov_script_family",
+    providerName: "Family Ration Info",
+    baseUrlEnv: "SCRIPT_FAMILY_BASE_URL",
+    fallbackBaseUrl: "https://family.ansh-aft.example",
+    authMethod: "query_key",
+    name: "Family Ration Card",
+    slug: "family-ration-card",
+    description:
+      "Ration card holder and family member details for a state ration card number.",
+    category: "Government Data",
+    endpoint: "/ration",
+    httpMethod: "GET",
+    creditCost: 3,
+    rateLimitPerMinute: 20,
+    monthlyQuota: 10000,
+    requiredParams: [{ name: "rc", type: "string", description: "Ration card number." }],
+    optionalParams: [],
+    features: ["Holder details", "Family member list", "Card status"],
+    useCases: ["Eligibility verification", "Public scheme audits"],
+    documentation:
+      "Returns the ration card record for the supplied card number.",
+  },
+  {
+    id: "api_script_aadhaar_ration",
+    providerId: "prov_script_ration",
+    providerName: "Ration To Aadhaar",
+    baseUrlEnv: "SCRIPT_RATION_AADHAAR_BASE_URL",
+    fallbackBaseUrl: "https://ration-aadhaar.ansh-aft.example",
+    authMethod: "query_key",
+    name: "Ration To Aadhaar Link",
+    slug: "ration-to-aadhaar",
+    description:
+      "Confirms whether a ration card number is linked to an Aadhaar record.",
+    category: "Government Data",
+    endpoint: "/aadhaar",
+    httpMethod: "GET",
+    creditCost: 3,
+    rateLimitPerMinute: 20,
+    monthlyQuota: 10000,
+    requiredParams: [{ name: "aadhaar", type: "string" }],
+    optionalParams: [],
+    features: ["Link status", "Masked identifiers", "Cached upstream lookups"],
+    useCases: ["Scheme verification", "Onboarding checks"],
+    documentation:
+      "Returns the link status for the supplied Aadhaar number.",
+  },
+  {
+    id: "api_script_github_profile",
+    providerId: "prov_script_github",
+    providerName: "GitHub Info",
+    baseUrlEnv: "SCRIPT_GITHUB_BASE_URL",
+    fallbackBaseUrl: "https://github.ansh-aft.example",
+    authMethod: "query_key",
+    name: "GitHub Profile Lookup",
+    slug: "github-profile-lookup",
+    description:
+      "Public profile summary for a GitHub username, including repos and followers.",
+    category: "Developer",
+    endpoint: "/github",
+    httpMethod: "GET",
+    creditCost: 1,
+    rateLimitPerMinute: 60,
+    monthlyQuota: 30000,
+    requiredParams: [{ name: "user", type: "string" }],
+    optionalParams: [],
+    features: ["Public repositories", "Follower counts", "Contribution summary"],
+    useCases: ["Developer directories", "Lead enrichment"],
+    documentation: "Returns the public profile for the supplied username.",
+  },
+  {
+    id: "api_script_gst_lookup",
+    providerId: "prov_script_gst",
+    providerName: "GST Info",
+    baseUrlEnv: "SCRIPT_GST_BASE_URL",
+    fallbackBaseUrl: "https://gst.ansh-aft.example",
+    authMethod: "query_key",
+    name: "GST Registration Lookup",
+    slug: "gst-registration-lookup",
+    description:
+      "GSTIN details: legal name, registration date, filing status and constitution.",
+    category: "Business Data",
+    endpoint: "/gst",
+    httpMethod: "GET",
+    creditCost: 2,
+    rateLimitPerMinute: 30,
+    monthlyQuota: 20000,
+    requiredParams: [{ name: "code", type: "string", description: "15 character GSTIN." }],
+    optionalParams: [],
+    features: ["Legal name and address", "Filing status", "Business constitution"],
+    useCases: ["Vendor onboarding", "Invoice validation", "Compliance checks"],
+    documentation:
+      "Returns the GST registration record for the supplied GSTIN.",
+  },
+  {
+    id: "api_script_ifsc_lookup",
+    providerId: "prov_script_ifsc",
+    providerName: "IFSC Info",
+    baseUrlEnv: "SCRIPT_IFSC_BASE_URL",
+    fallbackBaseUrl: "https://ifsc.ansh-aft.example",
+    authMethod: "query_key",
+    name: "IFSC Code Lookup",
+    slug: "ifsc-code-lookup",
+    description:
+      "Bank branch details for an Indian IFSC code, including address and contact numbers.",
+    category: "Finance",
+    endpoint: "/ifsc",
+    httpMethod: "GET",
+    creditCost: 1,
+    rateLimitPerMinute: 60,
+    monthlyQuota: 30000,
+    requiredParams: [{ name: "code", type: "string" }],
+    optionalParams: [],
+    features: ["Branch address", "Contact details", "Bank and branch names"],
+    useCases: ["Payment verification", "Branch finders"],
+    documentation: "Returns the branch record for the supplied IFSC code.",
+  },
+  {
+    id: "api_script_image_generate",
+    providerId: "prov_script_image",
+    providerName: "Image Generation",
+    baseUrlEnv: "SCRIPT_IMAGE_BASE_URL",
+    fallbackBaseUrl: "https://image.ansh-aft.example",
+    authMethod: "query_key",
+    name: "AI Image Generation",
+    slug: "ai-image-generation",
+    description:
+      "Generate an image from a text prompt through the configured image provider.",
+    category: "Image",
+    endpoint: "/generate",
+    httpMethod: "GET",
+    creditCost: 10,
+    rateLimitPerMinute: 10,
+    monthlyQuota: 2000,
+    requiredParams: [{ name: "prompt", type: "string" }],
+    optionalParams: [],
+    features: ["Text to image", "Cached upstream jobs", "Direct image URLs"],
+    useCases: ["Creative tooling", "Ad creatives", "Mockups"],
+    documentation:
+      "Returns the generated image for the supplied prompt. Requires a provider key in Provider Secrets.",
+  },
+  {
+    id: "api_script_imei_check",
+    providerId: "prov_script_imei",
+    providerName: "IMEI Info",
+    baseUrlEnv: "SCRIPT_IMEI_BASE_URL",
+    fallbackBaseUrl: "https://imei.ansh-aft.example",
+    authMethod: "query_key",
+    name: "IMEI Device Check",
+    slug: "imei-device-check",
+    description:
+      "Device model, manufacturer and network information for an IMEI number.",
+    category: "Utility",
+    endpoint: "/check",
+    httpMethod: "GET",
+    creditCost: 2,
+    rateLimitPerMinute: 30,
+    monthlyQuota: 15000,
+    requiredParams: [{ name: "imei", type: "string", description: "15 digit IMEI." }],
+    optionalParams: [],
+    features: ["Device model", "Manufacturer", "Network information"],
+    useCases: ["Device resale checks", "Fraud screening"],
+    documentation: "Returns the device record for the supplied IMEI.",
+  },
+  {
+    id: "api_script_ip_lookup",
+    providerId: "prov_script_ip",
+    providerName: "IP Info",
+    baseUrlEnv: "SCRIPT_IP_BASE_URL",
+    fallbackBaseUrl: "https://ip.ansh-aft.example",
+    authMethod: "query_key",
+    name: "IP Address Lookup",
+    slug: "ip-address-lookup",
+    description: "Geolocation and network ownership details for an IP address.",
+    category: "Utility",
+    endpoint: "/ip",
+    httpMethod: "GET",
+    creditCost: 1,
+    rateLimitPerMinute: 60,
+    monthlyQuota: 30000,
+    requiredParams: [{ name: "ip", type: "string" }],
+    optionalParams: [],
+    features: ["Country and city", "ASN and ISP", "Timezone"],
+    useCases: ["Geo-targeting", "Fraud prevention"],
+    documentation: "Returns network and location data for the supplied IP.",
+  },
+  {
+    id: "api_script_phone_lookup",
+    providerId: "prov_script_num",
+    providerName: "Number Info",
+    baseUrlEnv: "SCRIPT_NUM_BASE_URL",
+    fallbackBaseUrl: "https://number.ansh-aft.example",
+    authMethod: "query_key",
+    name: "Phone Number Lookup",
+    slug: "phone-number-lookup",
+    description:
+      "Carrier, circle and line type details for an Indian phone number.",
+    category: "Utility",
+    endpoint: "/lookup",
+    httpMethod: "GET",
+    creditCost: 2,
+    rateLimitPerMinute: 30,
+    monthlyQuota: 15000,
+    requiredParams: [{ name: "phone", type: "string" }],
+    optionalParams: [],
+    features: ["Carrier name", "Circle and region", "Line type"],
+    useCases: ["Lead validation", "Number portability checks"],
+    documentation: "Returns carrier metadata for the supplied phone number.",
+  },
+  {
+    id: "api_script_pak_number",
+    providerId: "prov_script_pak",
+    providerName: "PAK Number Info",
+    baseUrlEnv: "SCRIPT_PAK_BASE_URL",
+    fallbackBaseUrl: "https://pak.ansh-aft.example",
+    authMethod: "api_key",
+    name: "PAK Number Analysis",
+    slug: "pak-number-analysis",
+    description:
+      "Structure analysis for a Pakistani mobile number, including operator and format.",
+    category: "Utility",
+    endpoint: "/",
+    httpMethod: "GET",
+    creditCost: 2,
+    rateLimitPerMinute: 30,
+    monthlyQuota: 15000,
+    requiredParams: [{ name: "number", type: "string" }],
+    optionalParams: [
+      { name: "action", type: "string", description: "Analysis action, defaults to check." },
+    ],
+    features: ["Operator mapping", "Format validation", "Prefix analysis"],
+    useCases: ["Routing rules", "Signup validation"],
+    documentation: "Returns operator and format signals for the supplied number.",
+  },
+  {
+    id: "api_script_pan_lookup",
+    providerId: "prov_script_pan",
+    providerName: "PAN Info",
+    baseUrlEnv: "SCRIPT_PAN_BASE_URL",
+    fallbackBaseUrl: "https://pan.ansh-aft.example",
+    authMethod: "query_key",
+    name: "PAN Card Lookup",
+    slug: "pan-card-lookup",
+    description:
+      "PAN card status, holder type and registration details for a PAN number.",
+    category: "Government Data",
+    endpoint: "/pan",
+    httpMethod: "GET",
+    creditCost: 3,
+    rateLimitPerMinute: 20,
+    monthlyQuota: 10000,
+    requiredParams: [{ name: "pan", type: "string" }],
+    optionalParams: [],
+    features: ["Holder type", "Status", "Registered identifiers"],
+    useCases: ["KYC verification", "Vendor onboarding"],
+    documentation: "Returns the PAN record for the supplied PAN number.",
+  },
+  {
+    id: "api_script_pan_to_gst",
+    providerId: "prov_script_pan_to_gst",
+    providerName: "PAN To GST",
+    baseUrlEnv: "SCRIPT_PAN_TO_GST_BASE_URL",
+    fallbackBaseUrl: "https://pan-to-gst.ansh-aft.example",
+    authMethod: "query_key",
+    name: "PAN To GST Mapping",
+    slug: "pan-to-gst-mapping",
+    description:
+      "Maps a PAN number to the GST registrations linked to it.",
+    category: "Business Data",
+    endpoint: "/pan",
+    httpMethod: "GET",
+    creditCost: 3,
+    rateLimitPerMinute: 20,
+    monthlyQuota: 10000,
+    requiredParams: [{ name: "pan", type: "string" }],
+    optionalParams: [],
+    features: ["Linked GSTIN list", "Registration states", "Business names"],
+    useCases: ["Tax reconciliation", "Vendor onboarding"],
+    documentation: "Returns the GST registrations linked to the supplied PAN.",
+  },
+  {
+    id: "api_script_pincode_lookup",
+    providerId: "prov_script_pincode",
+    providerName: "Pincode Info",
+    baseUrlEnv: "SCRIPT_PINCODE_BASE_URL",
+    fallbackBaseUrl: "https://pincode.ansh-aft.example",
+    authMethod: "query_key",
+    name: "Indian Pincode Lookup",
+    slug: "indian-pincode-lookup",
+    description:
+      "Post office, district, state and division details for an Indian PIN code.",
+    category: "Government Data",
+    endpoint: "/pincode",
+    httpMethod: "GET",
+    creditCost: 1,
+    rateLimitPerMinute: 60,
+    monthlyQuota: 30000,
+    requiredParams: [{ name: "code", type: "string", description: "6 digit PIN code." }],
+    optionalParams: [],
+    features: ["Post office details", "District and state", "Division"],
+    useCases: ["Address validation", "Shipping rules"],
+    documentation: "Returns the postal record for the supplied PIN code.",
+  },
+  {
+    id: "api_script_truecaller_trace",
+    providerId: "prov_script_truecaller",
+    providerName: "Truecaller Info",
+    baseUrlEnv: "SCRIPT_TRUECALLER_BASE_URL",
+    fallbackBaseUrl: "https://truecaller.ansh-aft.example",
+    authMethod: "api_key",
+    name: "Truecaller Trace",
+    slug: "truecaller-trace",
+    description:
+      "Caller identity and registration details for a phone number.",
+    category: "Utility",
+    endpoint: "/api/trace",
+    httpMethod: "GET",
+    creditCost: 3,
+    rateLimitPerMinute: 20,
+    monthlyQuota: 10000,
+    requiredParams: [{ name: "phone", type: "string" }],
+    optionalParams: [],
+    features: ["Registered name", "Carrier details", "Lookup statistics"],
+    useCases: ["Caller verification", "Fraud screening"],
+    documentation: "Returns caller registration details for the supplied number.",
+  },
+  {
+    id: "api_script_upi_vpa",
+    providerId: "prov_script_upi",
+    providerName: "UPI Info",
+    baseUrlEnv: "SCRIPT_UPI_BASE_URL",
+    fallbackBaseUrl: "https://upi.ansh-aft.example",
+    authMethod: "query_key",
+    name: "UPI VPA Check",
+    slug: "upi-vpa-check",
+    description:
+      "Validates a UPI virtual payment address and returns the linked provider.",
+    category: "Finance",
+    endpoint: "/vpa",
+    httpMethod: "GET",
+    creditCost: 1,
+    rateLimitPerMinute: 60,
+    monthlyQuota: 30000,
+    requiredParams: [{ name: "vpa", type: "string", description: "name@bank handle." }],
+    optionalParams: [],
+    features: ["VPA validation", "Provider mapping", "Handle format check"],
+    useCases: ["Payment validation", "Onboarding checks"],
+    documentation: "Returns validation details for the supplied UPI VPA.",
+  },
+  {
+    id: "api_script_vehicle_info",
+    providerId: "prov_script_vehicle",
+    providerName: "Vehicle Info",
+    baseUrlEnv: "SCRIPT_VEHICLE_BASE_URL",
+    fallbackBaseUrl: "https://vehicle.ansh-aft.example",
+    authMethod: "query_key",
+    name: "Vehicle Registration Lookup",
+    slug: "vehicle-registration-lookup",
+    description:
+      "Owner, model, fuel type and insurance details for a vehicle registration number.",
+    category: "Government Data",
+    endpoint: "/api/vehicle",
+    httpMethod: "GET",
+    creditCost: 4,
+    rateLimitPerMinute: 15,
+    monthlyQuota: 8000,
+    requiredParams: [{ name: "rc", type: "string", description: "Registration number." }],
+    optionalParams: [],
+    features: ["Owner details", "Model and fuel type", "Insurance and challan status"],
+    useCases: ["Vehicle resale checks", "Fleet verification"],
+    documentation: "Returns the registration record for the supplied vehicle number.",
+  },
+  {
+    id: "api_script_vehicle_vahan",
+    providerId: "prov_script_vahan",
+    providerName: "Vahan Vehicle Info",
+    baseUrlEnv: "SCRIPT_VAHAN_BASE_URL",
+    fallbackBaseUrl: "https://vahan.ansh-aft.example",
+    authMethod: "query_key",
+    name: "Vahan Vehicle Details",
+    slug: "vahan-vehicle-details",
+    description:
+      "Vehicle make, model, year and registration status from the Vahan registry.",
+    category: "Government Data",
+    endpoint: "/api/vahan",
+    httpMethod: "GET",
+    creditCost: 3,
+    rateLimitPerMinute: 20,
+    monthlyQuota: 10000,
+    requiredParams: [{ name: "num", type: "string", description: "Registration number." }],
+    optionalParams: [],
+    features: ["Make and model", "Manufacturing year", "Registration status"],
+    useCases: ["Vehicle cataloging", "Fleet verification"],
+    documentation: "Returns the Vahan registry record for the supplied number.",
+  },
+  {
+    id: "api_script_vehicle_rc_pdf",
+    providerId: "prov_script_rc_pdf",
+    providerName: "RC To PDF",
+    baseUrlEnv: "SCRIPT_RC_PDF_BASE_URL",
+    fallbackBaseUrl: "https://rc-to-pdf.ansh-aft.example",
+    authMethod: "query_key",
+    name: "RC To PDF Report",
+    slug: "rc-to-pdf-report",
+    description:
+      "Generates a downloadable registration certificate PDF for a vehicle number.",
+    category: "Government Data",
+    endpoint: "/api/scan/rc/pdf/key={api_key}/registration_number={registration_number}",
+    httpMethod: "GET",
+    creditCost: 6,
+    rateLimitPerMinute: 10,
+    monthlyQuota: 5000,
+    requiredParams: [
+      { name: "registration_number", type: "string", description: "Registration number." },
+    ],
+    optionalParams: [],
+    features: ["PDF certificate", "Document generation", "Cached upstream jobs"],
+    useCases: ["Fleet compliance", "Resale documentation"],
+    documentation:
+      "Returns a PDF rendering of the registration certificate for the supplied vehicle number.",
+  },
+  {
+    id: "api_script_weather_city",
+    providerId: "prov_script_weather",
+    providerName: "Weather Info",
+    baseUrlEnv: "SCRIPT_WEATHER_BASE_URL",
+    fallbackBaseUrl: "https://weather.ansh-aft.example",
+    authMethod: "query_key",
+    name: "Weather Forecast By City",
+    slug: "weather-forecast-by-city",
+    description: "Multi-day forecast for a city name.",
+    category: "Weather",
+    endpoint: "/weather",
+    httpMethod: "GET",
+    creditCost: 1,
+    rateLimitPerMinute: 60,
+    monthlyQuota: 30000,
+    requiredParams: [{ name: "city", type: "string" }],
+    optionalParams: [],
+    features: ["Daily forecast", "Temperature and humidity", "Cached upstream lookups"],
+    useCases: ["Travel apps", "Weather widgets"],
+    documentation: "Returns the forecast for the supplied city.",
+  },
+  {
+    id: "api_script_weather_current",
+    providerId: "prov_script_weather",
+    providerName: "Weather Info",
+    baseUrlEnv: "SCRIPT_WEATHER_BASE_URL",
+    fallbackBaseUrl: "https://weather.ansh-aft.example",
+    authMethod: "query_key",
+    name: "Current Weather By City",
+    slug: "current-weather-by-city",
+    description: "Current conditions for a city name.",
+    category: "Weather",
+    endpoint: "/weather/current",
+    httpMethod: "GET",
+    creditCost: 1,
+    rateLimitPerMinute: 60,
+    monthlyQuota: 30000,
+    requiredParams: [{ name: "city", type: "string" }],
+    optionalParams: [],
+    features: ["Live conditions", "Feels-like temperature", "Humidity and wind"],
+    useCases: ["Weather widgets", "Local alerts"],
+    documentation: "Returns the current conditions for the supplied city.",
+  },
+  {
+    id: "api_script_youtube_info",
+    providerId: "prov_script_youtube",
+    providerName: "YouTube Info",
+    baseUrlEnv: "SCRIPT_YOUTUBE_BASE_URL",
+    fallbackBaseUrl: "https://youtube.ansh-aft.example",
+    authMethod: "query_key",
+    name: "YouTube Video Info",
+    slug: "youtube-video-info",
+    description:
+      "Title, channel, views, likes and description for a YouTube video URL.",
+    category: "Video Metadata",
+    endpoint: "/yt",
+    httpMethod: "GET",
+    creditCost: 2,
+    rateLimitPerMinute: 30,
+    monthlyQuota: 15000,
+    requiredParams: [{ name: "url", type: "string", description: "Full YouTube video URL." }],
+    optionalParams: [
+      { name: "quality", type: "string", description: "Requested stream quality." },
+    ],
+    features: ["Channel and title", "View and like counts", "Direct stream formats"],
+    useCases: ["Social analytics", "Download tooling"],
+    documentation: "Returns the metadata for the supplied YouTube URL.",
+  },
+  {
+    id: "api_script_challan",
+    providerId: "prov_script_challan",
+    providerName: "Vehicle Challan Info",
+    baseUrlEnv: "SCRIPT_CHALLAN_BASE_URL",
+    fallbackBaseUrl: "https://challan.ansh-aft.example",
+    authMethod: "query_key",
+    name: "Vehicle Challan Lookup",
+    slug: "vehicle-challan-lookup",
+    description:
+      "Pending traffic challans and their amounts for a vehicle registration number.",
+    category: "Government Data",
+    endpoint: "/api/challan",
+    httpMethod: "GET",
+    creditCost: 4,
+    rateLimitPerMinute: 15,
+    monthlyQuota: 8000,
+    requiredParams: [{ name: "reg_number", type: "string" }],
+    optionalParams: [
+      { name: "status", type: "string", description: "Filter by challan status." },
+    ],
+    features: ["Pending challan list", "Fine amounts", "Status filtering"],
+    useCases: ["Fleet compliance", "Owner portals"],
+    documentation: "Returns the challan register for the supplied registration number.",
+  },
+  {
+    id: "api_script_instagram_profile",
+    providerId: "prov_script_instagram",
+    providerName: "Instagram Info",
+    baseUrlEnv: "SCRIPT_INSTAGRAM_BASE_URL",
+    fallbackBaseUrl: "https://instagram.ansh-aft.example",
+    authMethod: "query_key",
+    name: "Instagram Profile Lookup",
+    slug: "instagram-profile-lookup",
+    description:
+      "Public profile statistics for an Instagram username.",
+    category: "Social",
+    endpoint: "/api/profile/key={api_key}/username={username}",
+    httpMethod: "GET",
+    creditCost: 3,
+    rateLimitPerMinute: 20,
+    monthlyQuota: 10000,
+    requiredParams: [{ name: "username", type: "string" }],
+    optionalParams: [],
+    features: ["Follower counts", "Post statistics", "Profile metadata"],
+    useCases: ["Influencer research", "Social listening"],
+    documentation: "Returns the public profile for the supplied username.",
   },
 ];
 
@@ -1189,6 +1827,9 @@ const planSeeds = [
       "60 requests per minute",
       "Community support",
     ],
+    isPopular: false,
+    priceCustom: 4900,
+    durationDays: 90,
     status: "active",
     sortOrder: 1,
   },
@@ -1212,6 +1853,9 @@ const planSeeds = [
       "Priority email support",
       "Usage analytics export",
     ],
+    isPopular: true,
+    priceCustom: 19900,
+    durationDays: 90,
     status: "active",
     sortOrder: 2,
   },
@@ -1235,6 +1879,9 @@ const planSeeds = [
       "Dedicated account manager",
       "Custom rate limits",
     ],
+    isPopular: false,
+    priceCustom: 59900,
+    durationDays: 90,
     status: "active",
     sortOrder: 3,
   },
@@ -1277,15 +1924,27 @@ const planApiMatrix: Record<string, string[]> = {
 };
 
 const allApiIds = apis.map((api) => api.id);
-planApiMatrix.plan_pro = allApiIds.filter(
-  (id) => !planApiMatrix.plan_starter.includes(id),
-);
-planApiMatrix.plan_enterprise = allApiIds;
+const scriptApiIds = scriptApis.map((api) => api.id);
+planApiMatrix.plan_pro = [
+  ...allApiIds.filter((id) => !planApiMatrix.plan_starter.includes(id)),
+  ...scriptApiIds,
+];
+planApiMatrix.plan_enterprise = [...allApiIds, ...scriptApiIds];
 
 async function main() {
-  console.log("Seeding Zenith API Cloud…");
+  console.log("Seeding ANSH AFT API PANNEL…");
 
-  for (const provider of providers) {
+  const scriptProviders = scriptApis.map((api) => ({
+    id: api.providerId,
+    name: api.providerName,
+    type: "http",
+    baseUrl: process.env[api.baseUrlEnv] ?? api.fallbackBaseUrl,
+    authMethod: api.authMethod,
+    credentialReference: `${api.providerId.replace(/^prov_script_/, "")}.api_key`,
+    notes: `Operator-deployed API script. Set ${api.baseUrlEnv} to the live base URL and store the script key under Provider Secrets.`,
+  }));
+
+  for (const provider of [...providers, ...scriptProviders]) {
     await db
       .insert(apiProviders)
       .values(provider)
@@ -1301,7 +1960,9 @@ async function main() {
         },
       });
   }
-  console.log(`  providers: ${providers.length}`);
+  console.log(
+    `  providers: ${providers.length + scriptProviders.length}`,
+  );
 
   for (const api of apis) {
     await db
@@ -1319,7 +1980,10 @@ async function main() {
         requiredParams: api.requiredParams,
         optionalParams: api.optionalParams,
         requiredHeaders: [],
-        requestExample: api.requestExample,
+        requestExample: api.requestExample.replace(
+          "https://api.example.com",
+          publicBaseUrl(),
+        ),
         responseExample: api.responseExample,
         documentation: api.documentation,
         providerId: api.providerId,
@@ -1343,7 +2007,10 @@ async function main() {
           authType: api.authType,
           requiredParams: api.requiredParams,
           optionalParams: api.optionalParams,
-          requestExample: api.requestExample,
+          requestExample: api.requestExample.replace(
+          "https://api.example.com",
+          publicBaseUrl(),
+        ),
           responseExample: api.responseExample,
           documentation: api.documentation,
           providerId: api.providerId,
@@ -1355,6 +2022,69 @@ async function main() {
       });
   }
   console.log(`  catalog APIs: ${apis.length}`);
+
+  for (const api of scriptApis) {
+    const provider = scriptProviders.find((p) => p.id === api.providerId)!;
+    const base = provider.baseUrl.replace(/\/$/, "");
+    const query = api.requiredParams
+      .map((param) => `${param.name}=example`)
+      .join("&");
+    const requestExample = `curl -H "Authorization: Bearer ansh_live_..." "${publicBaseUrl()}/api/v1/${api.slug}?${query}"`;
+    await db
+      .insert(apiCatalog)
+      .values({
+        id: api.id,
+        name: api.name,
+        slug: api.slug,
+        description: api.description,
+        category: api.category,
+        baseUrl: base,
+        endpoint: api.endpoint,
+        httpMethod: api.httpMethod,
+        authType: "api_key",
+        requiredParams: api.requiredParams,
+        optionalParams: api.optionalParams,
+        requiredHeaders: [],
+        features: api.features,
+        useCases: api.useCases,
+        requestExample,
+        responseExample:
+          '{\n  "data": { "status": "success" },\n  "meta": { "request_id": "…" }\n}',
+        documentation: api.documentation,
+        providerId: api.providerId,
+        creditCost: api.creditCost,
+        rateLimitPerMinute: api.rateLimitPerMinute,
+        monthlyQuota: api.monthlyQuota,
+        annualQuota: api.monthlyQuota * 12,
+        status: "active",
+        visibility: "public",
+      })
+      .onConflictDoUpdate({
+        target: apiCatalog.id,
+        set: {
+          name: api.name,
+          slug: api.slug,
+          description: api.description,
+          category: api.category,
+          baseUrl: base,
+          endpoint: api.endpoint,
+          httpMethod: api.httpMethod,
+          authType: "api_key",
+          requiredParams: api.requiredParams,
+          optionalParams: api.optionalParams,
+          features: api.features,
+          useCases: api.useCases,
+          requestExample,
+          documentation: api.documentation,
+          providerId: api.providerId,
+          creditCost: api.creditCost,
+          rateLimitPerMinute: api.rateLimitPerMinute,
+          monthlyQuota: api.monthlyQuota,
+          updatedAt: new Date(),
+        },
+      });
+  }
+  console.log(`  script APIs: ${scriptApis.length}`);
 
   for (const plan of planSeeds) {
     await db
@@ -1386,18 +2116,84 @@ async function main() {
     )}`,
   );
 
+  const couponSeeds = [
+    {
+      id: "coupon_launch_10",
+      code: "LAUNCH10",
+      description: "10% off your first ANSH AFT order.",
+      type: "percent",
+      value: 10,
+      minAmount: 0,
+      maxDiscount: 5000,
+      usageLimit: 500,
+      appliesTo: "all",
+      isPublic: true,
+      terms: "Valid on the first paid order per account.",
+      status: "active",
+    },
+    {
+      id: "coupon_welcome_5",
+      code: "WELCOME5",
+      description: "Flat 5 USD off any plan.",
+      type: "fixed",
+      value: 500,
+      minAmount: 1000,
+      maxDiscount: 500,
+      usageLimit: 200,
+      appliesTo: "plans",
+      isPublic: true,
+      terms: "Applies to plan purchases above 10 USD.",
+      status: "active",
+    },
+  ];
+
+  for (const coupon of couponSeeds) {
+    await db
+      .insert(coupons)
+      .values({ ...coupon, expiresAt: null, startsAt: null })
+      .onConflictDoUpdate({
+        target: coupons.code,
+        set: {
+          description: coupon.description,
+          value: coupon.value,
+          status: coupon.status,
+          updatedAt: new Date(),
+        },
+      });
+  }
+  console.log(`  coupons: ${couponSeeds.length}`);
+
   await db
     .insert(systemSettings)
     .values({
-      key: "platform",
-      value: {
-        name: "Zenith API Cloud",
-        supportEmail: process.env.SUPPORT_EMAIL ?? "support@zenith.cloud",
+      key: "platform",      value: {
+        name: "ANSH AFT API PANNEL",
+        supportEmail:
+          process.env.SUPPORT_EMAIL ?? "support@ansh-aft.example",
         defaultCurrency: "USD",
       },
       updatedAt: new Date(),
     })
-    .onConflictDoNothing();
+    .onConflictDoUpdate({
+      target: systemSettings.key,
+      set: { updatedAt: new Date() },
+    });
+
+  await db
+    .insert(systemSettings)
+    .values({
+      key: "public",
+      value: {
+        supportEmail: process.env.SUPPORT_EMAIL ?? "support@ansh-aft.example",
+        contactResponseTime: "within one business day",
+        socialLinks: {} as Record<string, string>,
+      },
+      updatedAt: new Date(),
+    })
+    .onConflictDoUpdate({
+      target: systemSettings.key,
+      set: { updatedAt: new Date() },
+    });
 
   console.log("Seed complete.");
   process.exit(0);

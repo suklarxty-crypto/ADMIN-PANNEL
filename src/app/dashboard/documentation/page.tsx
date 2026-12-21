@@ -1,21 +1,38 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { asc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { apiCatalog } from "@/lib/schema";
+import { apiCatalog, customerApiKeys } from "@/lib/schema";
+import { requireCustomer } from "@/lib/session";
 import { PageHeader } from "@/components/shared";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/badge";
 import { CopyButton } from "@/components/shared";
+import { ApiTester } from "@/components/customer/api-tester";
+import { publicBaseUrl } from "@/lib/brand";
 
 export const metadata: Metadata = { title: "Documentation" };
 export const dynamic = "force-dynamic";
 
 export default async function CustomerDocumentationPage() {
+  const session = await requireCustomer();
+
   const rows = await db
     .select()
     .from(apiCatalog)
     .where(eq(apiCatalog.visibility, "public"))
     .orderBy(asc(apiCatalog.category), asc(apiCatalog.name));
+
+  const keys = await db
+    .select({
+      id: customerApiKeys.id,
+      name: customerApiKeys.name,
+      prefix: customerApiKeys.prefix,
+    })
+    .from(customerApiKeys)
+    .where(eq(customerApiKeys.userId, session.userId));
+
+  const authExample = `curl -H "Authorization: Bearer ansh_live_..." \\\n     "${publicBaseUrl()}/api/v1/weather?lat=28.61&lon=77.21"`;
 
   return (
     <div className="space-y-4">
@@ -31,11 +48,14 @@ export default async function CustomerDocumentationPage() {
         <CardContent className="space-y-3 text-xs text-[var(--color-muted)]">
           <p>
             Send your key as a bearer token. The raw key is only shown once, when
-            you create it in <span className="font-mono">API keys</span>.
+            you create it in{" "}
+            <Link href="/dashboard/api-keys" className="text-[var(--color-primary)] hover:underline">
+              API keys
+            </Link>
+            .
           </p>
           <pre className="overflow-x-auto rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-2)] p-3 font-mono text-[11px] leading-relaxed">
-{`curl -H "Authorization: Bearer zcloud_live_..." \\
-     "https://api.zenith.cloud/api/v1/weather?lat=28.61&lon=77.21"`}
+            {authExample}
           </pre>
           <p>
             Successful responses return a <code className="font-mono">data</code>{" "}
@@ -46,6 +66,23 @@ export default async function CustomerDocumentationPage() {
           </p>
         </CardContent>
       </Card>
+
+      <ApiTester
+        keys={keys}
+        apis={rows.map((item) => ({
+          id: item.id,
+          name: item.name,
+          slug: item.slug,
+          httpMethod: item.httpMethod,
+          description: item.description,
+          requiredParams: Array.isArray(item.requiredParams)
+            ? (item.requiredParams as { name: string; type?: string; description?: string }[])
+            : [],
+          optionalParams: Array.isArray(item.optionalParams)
+            ? (item.optionalParams as { name: string; type?: string; description?: string }[])
+            : [],
+        }))}
+      />
 
       {rows.length === 0 ? (
         <Card>

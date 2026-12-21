@@ -15,6 +15,27 @@
       "when": 1797777761654,
       "tag": "0001_colossal_night_thrasher",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797782940147,
+      "tag": "0002_peaceful_madame_masque",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797872150742,
+      "tag": "0003_deep_proemial_gods",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797872930647,
+      "tag": "0004_auth_schema_sync",
+      "breakpoints": true
     }
   ]
 }

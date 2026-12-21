@@ -7,7 +7,7 @@ export default function Page() {
   return (
     <div>
       <p className="mb-4 text-xs uppercase tracking-[0.18em] text-[var(--color-subtle)]">
-        Access your Zenith API Cloud account.
+        Access your ANSH AFT API PANNEL account.
       </p>
       <AuthForm mode="login" />
     </div>

@@ -1,6 +1,7 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { db } from "./db";
 import {
+  coupons,
   customerApiAccess,
   orders,
   payments,
@@ -11,6 +12,26 @@ import {
 import { grantCredits } from "./credits";
 import { notify } from "./notifications";
 import { sendEmail } from "./mail";
+
+type OrderNotes = {
+  originalAmount?: number;
+  discount?: number;
+  couponId?: string | null;
+  couponCode?: string | null;
+  billingInterval?: "monthly" | "annual" | "custom";
+  durationDays?: number;
+};
+
+/** Order metadata is stored as a JSON string in `orders.notes`. */
+function parseNotes(raw: string | null): OrderNotes {
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw);
+    return typeof parsed === "object" && parsed !== null ? (parsed as OrderNotes) : {};
+  } catch {
+    return {};
+  }
+}
 
 /**
  * Marks an order as paid and provisions everything the customer bought:
@@ -63,8 +84,10 @@ export async function fulfillOrder(orderId: string) {
   }
 
   if (plan) {
+    const notes = parseNotes(order.notes);
+    const durationDays = notes.durationDays ?? 30;
     const periodEnd = new Date();
-    periodEnd.setMonth(periodEnd.getMonth() + 1);
+    periodEnd.setDate(periodEnd.getDate() + durationDays);
 
     const existing = await db.query.subscriptions.findFirst({
       where: and(
@@ -85,12 +108,19 @@ export async function fulfillOrder(orderId: string) {
         userId: order.userId,
         planId: plan.id,
         status: "active",
-        billingInterval:
-          order.productName.includes("annual") ? "annual" : "monthly",
+        billingInterval: notes.billingInterval ?? "monthly",
         currentPeriodStart: new Date(),
         currentPeriodEnd: periodEnd,
       });
     }
+  }
+
+  const notes = parseNotes(order.notes);
+  if (notes.couponId) {
+    await db
+      .update(coupons)
+      .set({ usedCount: sql`${coupons.usedCount} + 1`, updatedAt: new Date() })
+      .where(eq(coupons.id, notes.couponId));
   }
 
   await notify({

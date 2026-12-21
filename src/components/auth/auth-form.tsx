@@ -141,7 +141,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[var(--color-primary)] to-[#7c3aed] text-sm font-bold text-white">
             Z
           </span>
-          <span className="text-sm font-semibold">Zenith API Cloud</span>
+          <span className="text-sm font-semibold">ANSH AFT API PANNEL</span>
         </Link>
       </div>
 

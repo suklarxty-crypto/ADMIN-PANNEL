@@ -16,6 +16,9 @@ const planSchema = z.object({
   tier: z.enum(["starter", "pro", "enterprise"]).default("starter"),
   priceMonthly: z.number().int().min(0).default(0),
   priceAnnual: z.number().int().min(0).default(0),
+  priceCustom: z.number().int().min(0).nullish(),
+  durationDays: z.number().int().min(1).max(3650).nullish(),
+  isPopular: z.boolean().default(false),
   currency: z.string().length(3).default("USD"),
   credits: z.number().int().min(0).default(0),
   requestQuota: z.number().int().min(0).default(0),
@@ -98,4 +101,3 @@ export async function POST(request: Request) {
   }
 }
 
-export { desc };

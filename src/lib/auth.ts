@@ -1,11 +1,44 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { admin, twoFactor } from "better-auth/plugins";
+import { admin, createAccessControl, twoFactor } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
 import { db } from "./db";
 import * as schema from "./schema";
 
+const statement = {
+  user: [
+    "create",
+    "list",
+    "set-role",
+    "ban",
+    "impersonate",
+    "delete",
+    "set-password",
+    "set-email",
+    "get",
+    "update",
+  ],
+  session: ["list", "revoke", "delete"],
+} as const;
+
+const ac = createAccessControl(statement);
+
+const roles = {
+  customer: ac.newRole({ user: [], session: [] }),
+  viewer: ac.newRole({
+    user: ["get", "list"],
+    session: ["list"],
+  }),
+  support: ac.newRole({
+    user: ["get", "list", "update"],
+    session: ["list", "revoke"],
+  }),
+  admin: ac.newRole(statement),
+  super_admin: ac.newRole(statement),
+};
+
 const previewHosts = [
+  "*",
   "*.e2b.app",
   "*.agent37.app",
   "*.on.boat.dev",
@@ -30,7 +63,7 @@ export const auth = betterAuth({
   secret: process.env.BETTER_AUTH_SECRET,
   baseURL: {
     allowedHosts: previewHosts,
-    fallback: process.env.BETTER_AUTH_URL,
+    fallback: process.env.BETTER_AUTH_URL || undefined,
   },
   emailAndPassword: {
     enabled: true,
@@ -51,9 +84,10 @@ export const auth = betterAuth({
     admin({
       defaultRole: "customer",
       adminRoles: ["admin", "super_admin"],
+      roles,
     }),
     twoFactor({
-      issuer: "Zenith API Cloud",
+      issuer: "ANSH AFT API PANNEL",
       skipVerificationOnEnable: false,
     }),
     nextCookies(),

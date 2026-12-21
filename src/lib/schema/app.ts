@@ -78,6 +78,8 @@ export const apiCatalog = pgTable(
     requiredParams: jsonb("required_params").notNull().default([]),
     optionalParams: jsonb("optional_params").notNull().default([]),
     requiredHeaders: jsonb("required_headers").notNull().default([]),
+    features: jsonb("features").notNull().default([]),
+    useCases: jsonb("use_cases").notNull().default([]),
     requestExample: text("request_example"),
     responseExample: text("response_example"),
     providerId: text("provider_id").references(() => apiProviders.id, {
@@ -154,6 +156,9 @@ export const plans = pgTable(
     tier: text("tier").notNull().default("starter"),
     priceMonthly: bigint("price_monthly", { mode: "number" }).notNull().default(0),
     priceAnnual: bigint("price_annual", { mode: "number" }).notNull().default(0),
+    priceCustom: bigint("price_custom", { mode: "number" }),
+    durationDays: integer("duration_days"),
+    isPopular: boolean("is_popular").notNull().default(false),
     currency: text("currency").notNull().default("USD"),
     credits: integer("credits").notNull().default(0),
     requestQuota: integer("request_quota").notNull().default(0),
@@ -402,6 +407,62 @@ export const auditLogs = pgTable(
   ],
 );
 
+export const coupons = pgTable(
+  "coupons",
+  {
+    id: text("id").primaryKey(),
+    code: text("code").notNull().unique(),
+    description: text("description"),
+    type: text("type").notNull().default("percent"),
+    value: integer("value").notNull().default(0),
+    minAmount: integer("min_amount").notNull().default(0),
+    maxDiscount: integer("max_discount"),
+    startsAt: timestamp("starts_at"),
+    expiresAt: timestamp("expires_at"),
+    usageLimit: integer("usage_limit"),
+    usedCount: integer("used_count").notNull().default(0),
+    appliesTo: text("applies_to").notNull().default("all"),
+    planIds: jsonb("plan_ids").notNull().default([]),
+    apiIds: jsonb("api_ids").notNull().default([]),
+    isPublic: boolean("is_public").notNull().default(false),
+    terms: text("terms"),
+    status: text("status").notNull().default("active"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    index("coupons_status_idx").on(t.status),
+    index("coupons_public_idx").on(t.isPublic),
+  ],
+);
+
+export const contactMessages = pgTable(
+  "contact_messages",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    subject: text("subject").notNull(),
+    category: text("category").notNull().default("general"),
+    message: text("message").notNull(),
+    status: text("status").notNull().default("new"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("contact_messages_status_idx").on(t.status)],
+);
+
+export const customerPreferences = pgTable("customer_preferences", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  emailNotifications: boolean("email_notifications").notNull().default(true),
+  inAppNotifications: boolean("in_app_notifications").notNull().default(true),
+  billingAlerts: boolean("billing_alerts").notNull().default(true),
+  productUpdates: boolean("product_updates").notNull().default(false),
+  weeklyDigest: boolean("weekly_digest").notNull().default(false),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
 export const systemSettings = pgTable("system_settings", {
   key: text("key").primaryKey(),
   value: jsonb("value").notNull(),
@@ -431,13 +492,30 @@ export const supportTickets = pgTable(
       .references(() => user.id, { onDelete: "cascade" }),
     subject: text("subject").notNull(),
     message: text("message").notNull(),
+    category: text("category").notNull().default("general"),
     priority: text("priority").notNull().default("normal"),
     status: text("status").notNull().default("open"),
     reply: text("reply"),
+    lastReplyAt: timestamp("last_reply_at"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
   },
   (t) => [index("tickets_user_idx").on(t.userId)],
+);
+
+export const supportTicketMessages = pgTable(
+  "support_ticket_messages",
+  {
+    id: text("id").primaryKey(),
+    ticketId: text("ticket_id")
+      .notNull()
+      .references(() => supportTickets.id, { onDelete: "cascade" }),
+    authorId: text("author_id").references(() => user.id, { onDelete: "set null" }),
+    authorRole: text("author_role").notNull().default("customer"),
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("ticket_messages_ticket_idx").on(t.ticketId)],
 );
 
 export const loginAttempts = pgTable(
@@ -503,6 +581,10 @@ export type ApiUsageLog = typeof apiUsageLogs.$inferSelect;
 export type Notification = typeof notifications.$inferSelect;
 export type AuditLog = typeof auditLogs.$inferSelect;
 export type SupportTicket = typeof supportTickets.$inferSelect;
+export type SupportTicketMessage = typeof supportTicketMessages.$inferSelect;
+export type Coupon = typeof coupons.$inferSelect;
+export type ContactMessage = typeof contactMessages.$inferSelect;
+export type CustomerPreference = typeof customerPreferences.$inferSelect;
 export type LoginAttempt = typeof loginAttempts.$inferSelect;
 export type EmailLog = typeof emailLogs.$inferSelect;
 export type StorageObject = typeof storageObjects.$inferSelect;

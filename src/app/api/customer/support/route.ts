@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
-import { and, desc, eq } from "drizzle-orm";
+import { desc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { supportTickets } from "@/lib/schema";
+import { supportTicketMessages, supportTickets } from "@/lib/schema";
 import { requireUserApi, serverError } from "@/lib/api";
 import { writeAudit } from "@/lib/audit";
+import { notify } from "@/lib/notifications";
 
 export const dynamic = "force-dynamic";
 
@@ -18,12 +19,37 @@ export async function GET() {
     .where(eq(supportTickets.userId, auth.session.userId))
     .orderBy(desc(supportTickets.createdAt));
 
-  return NextResponse.json({ data: rows });
+  const messages = rows.length
+    ? await db
+        .select()
+        .from(supportTicketMessages)
+        .where(
+          inArray(
+            supportTicketMessages.ticketId,
+            rows.map((row) => row.id),
+          ),
+        )
+        .orderBy(desc(supportTicketMessages.createdAt))
+    : [];
+
+  const byTicket = new Map<string, typeof messages>();
+  for (const message of messages) {
+    const list = byTicket.get(message.ticketId) ?? [];
+    list.push(message);
+    byTicket.set(message.ticketId, list);
+  }
+
+  return NextResponse.json({
+    data: rows.map((row) => ({ ...row, messages: byTicket.get(row.id) ?? [] })),
+  });
 }
 
 const createSchema = z.object({
   subject: z.string().min(4).max(160),
   message: z.string().min(10).max(4000),
+  category: z
+    .enum(["general", "billing", "technical", "account", "abuse", "other"])
+    .default("general"),
   priority: z.enum(["low", "normal", "high", "urgent"]).default("normal"),
 });
 
@@ -48,10 +74,19 @@ export async function POST(request: Request) {
         userId: auth.session.userId,
         subject: parsed.data.subject,
         message: parsed.data.message,
+        category: parsed.data.category,
         priority: parsed.data.priority,
         status: "open",
       })
       .returning();
+
+    await db.insert(supportTicketMessages).values({
+      id: crypto.randomUUID(),
+      ticketId: created.id,
+      authorId: auth.session.userId,
+      authorRole: "customer",
+      body: parsed.data.message,
+    });
 
     await writeAudit({
       actorId: auth.session.userId,
@@ -61,10 +96,16 @@ export async function POST(request: Request) {
       entityId: created.id,
     });
 
+    await notify({
+      userId: null,
+      title: "New support ticket",
+      body: `${created.subject} (${created.priority})`,
+      type: "info",
+      metadata: { ticketId: created.id },
+    });
+
     return NextResponse.json({ data: created }, { status: 201 });
   } catch (error) {
     return serverError(error);
   }
 }
-
-export { and };

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { apiKeyApiAccess, customerApiKeys, user } from "@/lib/schema";
@@ -161,17 +161,17 @@ export async function PATCH(request: Request) {
       await db
         .update(customerApiKeys)
         .set({ monthlyQuota: quota, updatedAt: new Date() })
-        .where(sql`${customerApiKeys.id} = ANY(${ids})`);
+        .where(inArray(customerApiKeys.id, ids));
     } else if (action === "expire") {
       const date = new Date(String(value ?? Date.now()));
       await db
         .update(customerApiKeys)
         .set({ expiresAt: date, updatedAt: new Date() })
-        .where(sql`${customerApiKeys.id} = ANY(${ids})`);
+        .where(inArray(customerApiKeys.id, ids));
     } else if (action === "apis") {
       const apiIds = (value as string[]) ?? [];
       await db.delete(apiKeyApiAccess).where(
-        sql`${apiKeyApiAccess.apiKeyId} = ANY(${ids})`,
+        inArray(apiKeyApiAccess.apiKeyId, ids),
       );
       if (apiIds.length > 0) {
         await db.insert(apiKeyApiAccess).values(
@@ -189,7 +189,7 @@ export async function PATCH(request: Request) {
       await db
         .update(customerApiKeys)
         .set({ status, updatedAt: new Date() })
-        .where(sql`${customerApiKeys.id} = ANY(${ids})`);
+        .where(inArray(customerApiKeys.id, ids));
     }
 
     await writeAudit({
@@ -204,7 +204,7 @@ export async function PATCH(request: Request) {
     const updated = await db
       .select()
       .from(customerApiKeys)
-      .where(sql`${customerApiKeys.id} = ANY(${ids})`);
+      .where(inArray(customerApiKeys.id, ids));
 
     return NextResponse.json({ data: updated, count: updated.length });
   } catch (error) {

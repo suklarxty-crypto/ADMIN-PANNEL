@@ -26,6 +26,7 @@ import {
   ListOrdered,
   Mail,
   Menu,
+  Percent,
   Receipt,
   Settings,
   ShieldCheck,
@@ -76,6 +77,7 @@ export const ADMIN_NAV: NavGroup[] = [
       { label: "Customers", href: "/admin/customers", icon: Users },
       { label: "Subscriptions", href: "/admin/subscriptions", icon: Receipt },
       { label: "Plans", href: "/admin/plans", icon: ListOrdered },
+      { label: "Coupons", href: "/admin/coupons", icon: Percent },
       { label: "Payments", href: "/admin/payments", icon: CreditCard },
       { label: "Credits", href: "/admin/credits", icon: Gauge },
     ],
@@ -108,6 +110,7 @@ export const CUSTOMER_NAV: NavGroup[] = [
     items: [
       { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, exact: true },
       { label: "My APIs", href: "/dashboard/apis", icon: Globe },
+      { label: "Marketplace", href: "/dashboard/marketplace", icon: ShoppingCart },
       { label: "API Keys", href: "/dashboard/api-keys", icon: KeyRound },
     ],
   },
@@ -134,7 +137,7 @@ export const CUSTOMER_NAV: NavGroup[] = [
 
 export function Sidebar({
   groups,
-  brand = "Zenith API Cloud",
+  brand = "ANSH AFT",
   footer,
 }: {
   groups: NavGroup[];
@@ -161,7 +164,7 @@ export function Sidebar({
     >
       <div className="flex h-16 items-center gap-3 border-b border-[var(--color-border)] px-4">
         <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[var(--color-primary)] to-[#7c3aed] shadow-[0_8px_20px_-8px_rgba(59,130,246,0.9)]">
-          <span className="text-sm font-bold text-white">Z</span>
+          <span className="text-xs font-bold text-white">AA</span>
         </div>
         {!collapsed && (
           <div className="min-w-0">
@@ -169,7 +172,7 @@ export function Sidebar({
               {brand}
             </p>
             <p className="text-[10px] uppercase tracking-[0.18em] text-[var(--color-subtle)]">
-              API Management
+              API Platform
             </p>
           </div>
         )}

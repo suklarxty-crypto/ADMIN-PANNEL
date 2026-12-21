@@ -2,7 +2,12 @@ import { NextResponse } from "next/server";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { apiKeyApiAccess, apiUsageLogs, customerApiKeys } from "@/lib/schema";
+import {
+  apiCatalog,
+  apiKeyApiAccess,
+  apiUsageLogs,
+  customerApiKeys,
+} from "@/lib/schema";
 import { requireUserApi, serverError } from "@/lib/api";
 import { generateApiKey } from "@/lib/api-keys";
 import { writeAudit } from "@/lib/audit";
@@ -31,6 +36,18 @@ export async function GET() {
 
   const access = await db.select().from(apiKeyApiAccess);
 
+  const usableApis = await db
+    .select({
+      id: apiCatalog.id,
+      name: apiCatalog.name,
+      slug: apiCatalog.slug,
+      category: apiCatalog.category,
+      rateLimitPerMinute: apiCatalog.rateLimitPerMinute,
+      monthlyQuota: apiCatalog.monthlyQuota,
+    })
+    .from(apiCatalog)
+    .where(eq(apiCatalog.status, "active"));
+
   const usage = await db
     .select({
       apiKeyId: apiUsageLogs.apiKeyId,
@@ -46,13 +63,15 @@ export async function GET() {
     requests: usage.find((row) => row.apiKeyId === key.id)?.total ?? 0,
   }));
 
-  return NextResponse.json({ data });
+  return NextResponse.json({ data, apis: usableApis });
 }
 
 const createSchema = z.object({
   name: z.string().min(2).max(80),
   expiresAt: z.string().datetime().nullable().optional(),
   apiIds: z.array(z.string()).default([]),
+  rateLimitPerMinute: z.number().int().min(1).max(100000).optional(),
+  monthlyQuota: z.number().int().min(0).max(100000000).nullable().optional(),
 });
 
 export async function POST(request: Request) {
@@ -79,7 +98,8 @@ export async function POST(request: Request) {
         prefix: generated.prefix,
         keyHash: generated.hash,
         status: "active",
-        rateLimitPerMinute: 60,
+        rateLimitPerMinute: parsed.data.rateLimitPerMinute ?? 60,
+        monthlyQuota: parsed.data.monthlyQuota ?? null,
         expiresAt: parsed.data.expiresAt ? new Date(parsed.data.expiresAt) : null,
       })
       .returning();
@@ -114,8 +134,7 @@ export async function POST(request: Request) {
 
 const revokeSchema = z.object({ id: z.string().min(1) });
 
-export async function DELETE(request: Request) {
-  const auth = await requireUserApi();
+export async function DELETE(request: Request) {  const auth = await requireUserApi();
   if (auth.response) return auth.response;
 
   try {

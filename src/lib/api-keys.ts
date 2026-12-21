@@ -1,8 +1,8 @@
 import crypto from "node:crypto";
 import { hmacSha256 } from "./crypto";
 
-export const API_KEY_PREFIX = "zcloud_live_";
-export const API_KEY_TEST_PREFIX = "zcloud_test_";
+export const API_KEY_PREFIX = "ansh_live_";
+export const API_KEY_TEST_PREFIX = "ansh_test_";
 
 export type GeneratedApiKey = {
   raw: string;
@@ -30,5 +30,5 @@ export function hashApiKey(raw: string): string {
 }
 
 export function isApiKeyFormat(raw: string): boolean {
-  return /^(zcloud_live|zcloud_test)_[A-Za-z0-9_-]{20,}$/.test(raw.trim());
+  return /^(ansh_live|ansh_test|zcloud_live|zcloud_test)_[A-Za-z0-9_-]{20,}$/.test(raw.trim());
 }

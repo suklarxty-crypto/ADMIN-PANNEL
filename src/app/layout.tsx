@@ -12,8 +12,8 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: "Zenith API Cloud — API Management Platform",
-    template: "%s · Zenith API Cloud",
+    default: "ANSH AFT API PANNEL — API Management Platform",
+    template: "%s · ANSH AFT API PANNEL",
   },
   description:
     "Enterprise API management platform: unified gateway, API keys, subscriptions, credits and analytics.",

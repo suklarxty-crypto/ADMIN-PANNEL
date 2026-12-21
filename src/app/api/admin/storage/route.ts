@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { apiCatalog, storageObjects } from "@/lib/schema";
@@ -166,7 +166,7 @@ export async function DELETE(request: Request) {
     if (deleted.length > 0) {
       await db
         .delete(storageObjects)
-        .where(sql`${storageObjects.path} = ANY(${deleted})`);
+        .where(inArray(storageObjects.path, deleted));
     }
 
     await writeAudit({
@@ -184,4 +184,3 @@ export async function DELETE(request: Request) {
   }
 }
 
-export { apiCatalog };

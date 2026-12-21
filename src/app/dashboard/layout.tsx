@@ -23,7 +23,7 @@ export default async function CustomerLayout({
 
   return (
     <div className="flex min-h-screen bg-[var(--color-background)]">
-      <Sidebar groups={CUSTOMER_NAV} brand="Zenith Cloud" />
+      <Sidebar groups={CUSTOMER_NAV} brand="ANSH AFT" />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar
           userName={session.name}

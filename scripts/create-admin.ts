@@ -57,8 +57,13 @@ async function main() {
     userId = existing.id;
     console.log(`User ${email} already exists — promoting to ${role}.`);
   } else {
+    const origin = process.env.BETTER_AUTH_URL || "http://localhost:4000";
     const result = await auth.api.signUpEmail({
       body: { email, password, name },
+      headers: new Headers({
+        host: new URL(origin).host,
+        origin,
+      }),
     });
     userId = result.user.id;
     console.log(`Created account ${email}.`);

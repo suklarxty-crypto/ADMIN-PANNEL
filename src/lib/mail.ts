@@ -23,7 +23,7 @@ export type SendEmailInput = {
 
 function renderTemplate(template: EmailTemplate, to: string): string {
   const subject: Record<EmailTemplate, string> = {
-    registration: "Welcome to Zenith API Cloud",
+    registration: "Welcome to ANSH AFT API PANNEL",
     "email-verification": "Verify your email address",
     "password-reset": "Reset your password",
     "order-confirmation": "Your order is confirmed",
@@ -56,7 +56,7 @@ export async function sendEmail(input: SendEmailInput): Promise<{ id: string; de
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          from: process.env.MAIL_FROM ?? "Zenith API Cloud <no-reply@zenith.local>",
+          from: process.env.MAIL_FROM ?? "ANSH AFT API PANNEL <no-reply@ansh-aft.local>",
           to: [input.to],
           subject,
           html: input.html ?? `<p>${subject}</p>`,

@@ -64,4 +64,3 @@ export async function PATCH(request: Request) {
   }
 }
 
-export { user };

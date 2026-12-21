@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, lt, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, lt, sql } from "drizzle-orm";
 import crypto from "node:crypto";
 import { db } from "./db";
 import {
@@ -52,7 +52,7 @@ export type GatewayContext = {
   apiKey: typeof customerApiKeys.$inferSelect;
   customer: typeof user.$inferSelect;
   api: typeof apiCatalog.$inferSelect;
-  allowedApiIds: Set<string>;
+  allowedApiIds: Set<string> | null;
 };
 
 const PRIVATE_HOST_PATTERNS = [
@@ -109,7 +109,7 @@ export function assertAllowedUpstream(url: string, providerBaseUrl: string) {
 async function loadAllowedApiIdsForKey(
   keyId: string,
   customerId: string,
-): Promise<Set<string>> {
+): Promise<Set<string> | null> {
   const explicit = await db
     .select({ apiId: apiKeyApiAccess.apiId })
     .from(apiKeyApiAccess)
@@ -133,12 +133,12 @@ async function loadAllowedApiIdsForKey(
     );
 
   const planIds = subs.map((s) => s.planId);
-  if (planIds.length === 0) return new Set();
+  if (planIds.length === 0) return null;
 
   const planAccess = await db
     .select({ apiId: planApiAccess.apiId })
     .from(planApiAccess)
-    .where(sql`${planApiAccess.planId} = ANY(${planIds})`);
+    .where(inArray(planApiAccess.planId, planIds));
   return new Set(planAccess.map((r) => r.apiId));
 }
 
@@ -211,7 +211,14 @@ export async function resolveApi(slug: string, ctx: GatewayContext) {
       503,
     );
   }
-  if (ctx.allowedApiIds.size > 0 && !ctx.allowedApiIds.has(api.id)) {
+  if (ctx.allowedApiIds === null) {
+    throw new GatewayError(
+      "subscription_required",
+      "An active subscription is required to access this API.",
+      403,
+    );
+  }
+  if (!ctx.allowedApiIds.has(api.id)) {
     throw new GatewayError(
       "api_not_allowed",
       "Your plan or key does not include access to this API.",
@@ -280,6 +287,47 @@ export type ProviderCallResult = {
   durationMs: number;
 };
 
+/**
+ * Upstream endpoints may embed values in the path, for example
+ * `/api/profile/key={api_key}/username={username}`.
+ * `{name}` placeholders are filled from the request query, `{api_key}` and
+ * `{key}` from the provider credential. Unknown placeholders are rejected so a
+ * misconfigured catalog entry can never silently call the wrong upstream path.
+ */
+export function resolveEndpointTemplate(
+  endpoint: string,
+  query: Record<string, string>,
+  credentialValues: Map<string, string>,
+): string {
+  if (!endpoint.includes("{")) return endpoint;
+
+  const secret =
+    credentialValues.get("API_KEY") ?? credentialValues.get("KEY") ?? "";
+  if (!secret) {
+    throw new GatewayError(
+      "provider_not_configured",
+      "No API key is stored for this provider. Add it in Provider Secrets.",
+      503,
+    );
+  }
+
+  return endpoint.replace(/\{([a-zA-Z0-9_]+)\}/g, (_match, name: string) => {
+    const lowered = name.toLowerCase();
+    if (lowered === "api_key" || lowered === "key" || lowered === "apikey") {
+      return encodeURIComponent(secret);
+    }
+    const value = query[name] ?? query[lowered];
+    if (value === undefined) {
+      throw new GatewayError(
+        "invalid_request",
+        `Missing required path parameter "${name}".`,
+        400,
+      );
+    }
+    return encodeURIComponent(value);
+  });
+}
+
 export async function callProvider(params: {
   api: typeof apiCatalog.$inferSelect;
   method: string;
@@ -322,8 +370,10 @@ export async function callProvider(params: {
   }
 
   const headers: Record<string, string> = { accept: "application/json" };
+  const credentialValues = new Map<string, string>();
   for (const credential of credentials) {
     const value = decryptSecret(credential.encryptedValue);
+    credentialValues.set(credential.key.toUpperCase(), value);
     switch (credential.key.toUpperCase()) {
       case "API_KEY":
         headers["x-api-key"] = value;
@@ -339,9 +389,21 @@ export async function callProvider(params: {
     }
   }
 
-  const target = new URL(`${provider.baseUrl.replace(/\/$/, "")}${api.endpoint}`);
+  const target = new URL(
+    `${provider.baseUrl.replace(/\/$/, "")}${resolveEndpointTemplate(
+      api.endpoint,
+      query,
+      credentialValues,
+    )}`,
+  );
   for (const [key, value] of Object.entries(query)) {
     target.searchParams.set(key, value);
+  }
+  // Upstreams that expect the secret in the query string instead of a header.
+  if (provider.authMethod === "query_key") {
+    const secret =
+      credentialValues.get("API_KEY") ?? credentialValues.get("KEY") ?? "";
+    target.searchParams.set("key", secret);
   }
   assertAllowedUpstream(target.toString(), provider.baseUrl);
 

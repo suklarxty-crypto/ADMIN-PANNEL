@@ -136,7 +136,7 @@ export function AdminLoginForm() {
                 type="email"
                 autoComplete="username"
                 inputMode="email"
-                placeholder="admin@zenith.cloud"
+                placeholder="admin@ansh-aft.example"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 className="pl-9"
