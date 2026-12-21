@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  distDir: "dist",
   allowedDevOrigins: [
     "e2b.app",
     "*.e2b.app",
