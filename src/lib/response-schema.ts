@@ -1,0 +1,205 @@
+/**
+ * Infers a response schema from an actual upstream response and produces a
+ * sanitized sample that is safe to publish in public documentation.
+ */
+
+export type FieldType =
+  | "string"
+  | "number"
+  | "integer"
+  | "boolean"
+  | "null"
+  | "array"
+  | "object"
+  | "unknown";
+
+export type ResponseField = {
+  path: string;
+  type: FieldType;
+  nullable: boolean;
+  description: string | null;
+  sample: unknown;
+};
+
+export type ResponseSchema = {
+  fields: ResponseField[];
+  rootType: FieldType;
+  fieldCount: number;
+};
+
+export type ContentKind =
+  | "json"
+  | "text"
+  | "html"
+  | "image"
+  | "pdf"
+  | "binary"
+  | "xml"
+  | "empty"
+  | "unknown";
+
+/** Detects the payload kind from the response content type. */
+export function detectContentKind(contentType: string | null): ContentKind {
+  const type = (contentType ?? "").toLowerCase();
+  if (!type) return "unknown";
+  if (type.includes("json")) return "json";
+  if (type.includes("html")) return "html";
+  if (type.includes("xml")) return "xml";
+  if (type.includes("pdf")) return "pdf";
+  if (type.includes("image/")) return "image";
+  if (type.startsWith("text/")) return "text";
+  if (type.includes("octet-stream") || type.includes("multipart")) return "binary";
+  return "unknown";
+}
+
+function valueType(value: unknown): FieldType {
+  if (value === null) return "null";
+  if (Array.isArray(value)) return "array";
+  switch (typeof value) {
+    case "string":
+      return "string";
+    case "number":
+      return Number.isInteger(value) ? "integer" : "number";
+    case "boolean":
+      return "boolean";
+    case "object":
+      return "object";
+    default:
+      return "unknown";
+  }
+}
+
+const MAX_DEPTH = 6;
+const MAX_FIELDS = 400;
+
+/**
+ * Walks a real payload and records the observed field paths, their types and
+ * whether they were null. Nothing is invented: only fields that were actually
+ * present are listed.
+ */
+export function inferSchema(payload: unknown): ResponseSchema {
+  const fields: ResponseField[] = [];
+  const seen = new Set<string>();
+
+  const walk = (value: unknown, path: string, depth: number) => {
+    if (fields.length >= MAX_FIELDS) return;
+    if (depth > MAX_DEPTH) return;
+
+    const type = valueType(value);
+
+    if (type === "object") {
+      const record = value as Record<string, unknown>;
+      for (const key of Object.keys(record)) {
+        const childPath = path ? `${path}.${key}` : key;
+        if (!seen.has(childPath)) {
+          seen.add(childPath);
+          const childType = valueType(record[key]);
+          fields.push({
+            path: childPath,
+            type: childType,
+            nullable: record[key] === null,
+            description: null,
+            sample: redactValue(record[key]),
+          });
+        }
+        walk(record[key], childPath, depth + 1);
+      }
+      return;
+    }
+
+    if (type === "array") {
+      const items = value as unknown[];
+      if (items.length > 0) {
+        walk(items[0], `${path}[]`, depth + 1);
+      }
+      return;
+    }
+  };
+
+  walk(payload, "", 0);
+
+  return {
+    fields,
+    rootType: valueType(payload),
+    fieldCount: fields.length,
+  };
+}
+
+const SENSITIVE_KEY_PATTERN =
+  /(api[_-]?key|token|secret|password|passwd|authorization|auth|bearer|session|cookie|otp|pin|aadhaar|aadhar|pan|pan_number|card|card_number|cvv|ifsc|account|account_number|phone|mobile|email|owner|chassis|engine|rto|address|licence|license|dl|vin|utr|upi)/i;
+
+/** Keys whose values must never be published. */
+export function isSensitiveKey(key: string) {
+  return SENSITIVE_KEY_PATTERN.test(key);
+}
+
+const PHONE_PATTERN = /^[+]?[\d\s-]{10,15}$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * Replaces sensitive values with a placeholder. The shape of the value is
+ * preserved so the documentation still describes the real response.
+ */
+export function redactValue(value: unknown, key?: string): unknown {
+  if (key && isSensitiveKey(key)) {
+    if (typeof value === "number") return 0;
+    if (typeof value === "boolean") return false;
+    if (Array.isArray(value)) return [];
+    if (value === null) return null;
+    return "[redacted]";
+  }
+
+  if (typeof value === "string") {
+    if (EMAIL_PATTERN.test(value)) return "[email redacted]";
+    if (PHONE_PATTERN.test(value) && value.replace(/\D/g, "").length >= 10) {
+      return "[phone redacted]";
+    }
+    return value;
+  }
+
+  if (Array.isArray(value)) {
+    return value.slice(0, 20).map((item) => redactValue(item));
+  }
+
+  if (value && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [childKey, childValue] of Object.entries(
+      value as Record<string, unknown>,
+    )) {
+      out[childKey] = redactValue(childValue, childKey);
+    }
+    return out;
+  }
+
+  return value;
+}
+
+/** Produces the sanitized sample stored alongside the observed response. */
+export function sanitizeSample(payload: unknown) {
+  return redactValue(payload);
+}
+
+/**
+ * Human readable description of an observed field, generated from the actual
+ * response only.
+ */
+export function describeField(field: ResponseField): string | null {
+  switch (field.type) {
+    case "string":
+      return field.nullable ? "Text value (may be null)" : "Text value";
+    case "integer":
+      return field.nullable ? "Whole number (may be null)" : "Whole number";
+    case "number":
+      return field.nullable ? "Decimal number (may be null)" : "Decimal number";
+    case "boolean":
+      return field.nullable ? "True/false flag (may be null)" : "True/false flag";
+    case "array":
+      return field.nullable ? "List of values (may be null)" : "List of values";
+    case "object":
+      return field.nullable ? "Nested object (may be null)" : "Nested object";
+    case "null":
+      return "Always null in the observed response";
+    default:
+      return null;
+  }
+}

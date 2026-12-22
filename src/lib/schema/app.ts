@@ -566,7 +566,259 @@ export const storageObjects = pgTable(
   (t) => [uniqueIndex("storage_path_idx").on(t.bucket, t.path)],
 );
 
+/**
+ * Categories are data, not code: admins can add or remove them from the admin
+ * panel and the catalogue reads them from this table at runtime.
+ */
+export const apiCategories = pgTable(
+  "api_categories",
+  {
+    id: text("id").primaryKey(),
+    slug: text("slug").notNull().unique(),
+    name: text("name").notNull(),
+    description: text("description"),
+    icon: text("icon"),
+    accent: text("accent"),
+    sortOrder: integer("sort_order").notNull().default(0),
+    status: text("status").notNull().default("active"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [index("api_categories_status_idx").on(t.status)],
+);
+
+/** Per-API price, validity and usage allowance, managed by admins. */
+export const apiPricing = pgTable(
+  "api_pricing",
+  {
+    id: text("id").primaryKey(),
+    apiId: text("api_id")
+      .notNull()
+      .references(() => apiCatalog.id, { onDelete: "cascade" }),
+    pricePaise: integer("price_paise").notNull().default(0),
+    currency: text("currency").notNull().default("INR"),
+    durationDays: integer("duration_days").notNull().default(30),
+    requestQuota: integer("request_quota").notNull().default(10000),
+    dailyLimit: integer("daily_limit").notNull().default(1000),
+    monthlyLimit: integer("monthly_limit").notNull().default(10000),
+    status: text("status").notNull().default("active"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("api_pricing_api_idx").on(t.apiId),
+    index("api_pricing_status_idx").on(t.status),
+  ],
+);
+
+/** Customer-specific overrides for API limits. */
+export const customerApiLimits = pgTable(
+  "customer_api_limits",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    apiId: text("api_id")
+      .notNull()
+      .references(() => apiCatalog.id, { onDelete: "cascade" }),
+    dailyLimit: integer("daily_limit"),
+    monthlyLimit: integer("monthly_limit"),
+    requestQuota: integer("request_quota"),
+    note: text("note"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("customer_api_limits_idx").on(t.userId, t.apiId),
+    index("customer_api_limits_user_idx").on(t.userId),
+  ],
+);
+
+/** Wallet balance in paise (₹1 = 100 paise). */
+export const walletBalances = pgTable(
+  "wallet_balances",
+  {
+    userId: text("user_id")
+      .primaryKey()
+      .references(() => user.id, { onDelete: "cascade" }),
+    balance: integer("balance").notNull().default(0),
+    lifetimeDeposited: integer("lifetime_deposited").notNull().default(0),
+    lifetimeSpent: integer("lifetime_spent").notNull().default(0),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+);
+
+/** Immutable wallet ledger. Balances are never edited in place. */
+export const walletTransactions = pgTable(
+  "wallet_transactions",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    type: text("type").notNull().default("deposit"),
+    amount: integer("amount").notNull(),
+    balanceAfter: integer("balance_after").notNull().default(0),
+    status: text("status").notNull().default("completed"),
+    referenceType: text("reference_type"),
+    referenceId: text("reference_id"),
+    description: text("description").notNull(),
+    actorId: text("actor_id").references(() => user.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    index("wallet_tx_user_idx").on(t.userId),
+    index("wallet_tx_created_idx").on(t.createdAt),
+  ],
+);
+
+/** Manual UPI deposit submissions, approved by a payment admin. */
+export const walletDeposits = pgTable(
+  "wallet_deposits",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    amount: integer("amount").notNull(),
+    currency: text("currency").notNull().default("INR"),
+    method: text("method").notNull().default("upi"),
+    utr: text("utr").notNull(),
+    referenceId: text("reference_id"),
+    screenshotPath: text("screenshot_path"),
+    payerName: text("payer_name"),
+    note: text("note"),
+    status: text("status").notNull().default("pending"),
+    adminNote: text("admin_note"),
+    reviewedBy: text("reviewed_by").references(() => user.id, { onDelete: "set null" }),
+    reviewedAt: timestamp("reviewed_at"),
+    creditedAt: timestamp("credited_at"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("wallet_deposits_utr_idx").on(t.utr),
+    index("wallet_deposits_user_idx").on(t.userId),
+    index("wallet_deposits_status_idx").on(t.status),
+  ],
+);
+
+/** Admin modules that can be granted to a role or an individual admin. */
+export const adminModules = pgTable(
+  "admin_modules",
+  {
+    key: text("key").primaryKey(),
+    label: text("label").notNull(),
+    description: text("description"),
+    group: text("group").notNull().default("general"),
+    ownerOnly: boolean("owner_only").notNull().default(false),
+    sortOrder: integer("sort_order").notNull().default(0),
+  },
+);
+
+/** Module grants per admin role. */
+export const adminRoleModules = pgTable(
+  "admin_role_modules",
+  {
+    id: text("id").primaryKey(),
+    role: text("role").notNull(),
+    moduleKey: text("module_key")
+      .notNull()
+      .references(() => adminModules.key, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("admin_role_modules_idx").on(t.role, t.moduleKey)],
+);
+
+/** Per-admin module overrides (owner can grant extra modules to one admin). */
+export const adminUserModules = pgTable(
+  "admin_user_modules",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    moduleKey: text("module_key")
+      .notNull()
+      .references(() => adminModules.key, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("admin_user_modules_idx").on(t.userId, t.moduleKey)],
+);
+
+/** IP addresses allowed to sign in as owner / admin. */
+export const adminIpAllowlist = pgTable(
+  "admin_ip_allowlist",
+  {
+    id: text("id").primaryKey(),
+    ip: text("ip").notNull(),
+    label: text("label"),
+    scope: text("scope").notNull().default("all"),
+    enabled: boolean("enabled").notNull().default(true),
+    lastSeenAt: timestamp("last_seen_at"),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("admin_ip_allowlist_scope_idx").on(t.scope)],
+);
+
+/** Responses actually observed from upstream providers, used to document APIs. */
+export const apiObservedResponses = pgTable(
+  "api_observed_responses",
+  {
+    id: text("id").primaryKey(),
+    apiId: text("api_id")
+      .notNull()
+      .references(() => apiCatalog.id, { onDelete: "cascade" }),
+    statusCode: integer("status_code").notNull(),
+    contentType: text("content_type"),
+    contentKind: text("content_kind").notNull().default("json"),
+    responseSchema: jsonb("response_schema").notNull().default([]),
+    sample: jsonb("sample"),
+    fieldCount: integer("field_count").notNull().default(0),
+    durationMs: integer("duration_ms").notNull().default(0),
+    source: text("source").notNull().default("live"),
+    isPublic: boolean("is_public").notNull().default(true),
+    capturedAt: timestamp("captured_at").notNull().defaultNow(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    index("api_observed_api_idx").on(t.apiId),
+    index("api_observed_captured_idx").on(t.capturedAt),
+  ],
+);
+
+/** Login/security events surfaced to the owner (login notifications, lockouts). */
+export const securityEvents = pgTable(
+  "security_events",
+  {
+    id: text("id").primaryKey(),
+    type: text("type").notNull(),
+    userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
+    email: text("email"),
+    ipAddress: text("ip_address"),
+    userAgent: text("user_agent"),
+    severity: text("severity").notNull().default("info"),
+    metadata: jsonb("metadata"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    index("security_events_type_idx").on(t.type),
+    index("security_events_created_idx").on(t.createdAt),
+  ],
+);
+
 export type AdminRole = typeof adminRoles.$inferSelect;
+export type ApiCategory = typeof apiCategories.$inferSelect;
+export type ApiPricing = typeof apiPricing.$inferSelect;
+export type WalletBalance = typeof walletBalances.$inferSelect;
+export type WalletTransaction = typeof walletTransactions.$inferSelect;
+export type WalletDeposit = typeof walletDeposits.$inferSelect;
+export type AdminModule = typeof adminModules.$inferSelect;
+export type AdminIpAllowlist = typeof adminIpAllowlist.$inferSelect;
+export type ApiObservedResponse = typeof apiObservedResponses.$inferSelect;
+export type SecurityEvent = typeof securityEvents.$inferSelect;
 export type ApiProvider = typeof apiProviders.$inferSelect;
 export type ProviderCredential = typeof providerCredentials.$inferSelect;
 export type ApiCatalogItem = typeof apiCatalog.$inferSelect;

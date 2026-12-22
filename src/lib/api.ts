@@ -37,6 +37,28 @@ export async function requireAdminApi(): Promise<
   return { session };
 }
 
+/**
+ * Guards a specific admin module. The owner always passes; other admins only
+ * reach the modules the owner granted them.
+ */
+export async function requireModuleApi(
+  moduleKey: string,
+): Promise<
+  { session: SessionInfo; response?: never } | { session?: never; response: NextResponse }
+> {
+  const auth = await requireAdminApi();
+  if (auth.response) return auth;
+  if (!auth.session.isOwner && !auth.session.modules.includes(moduleKey)) {
+    return {
+      response: fail(
+        "You do not have access to this module.",
+        403,
+      ),
+    };
+  }
+  return auth;
+}
+
 export async function requireUserApi(): Promise<
   { session: SessionInfo; response?: never } | { session?: never; response: NextResponse }
 > {

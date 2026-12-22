@@ -1,6 +1,16 @@
 import { NextResponse } from "next/server";
-import { authenticateApiKey, callProvider, chargeForRequest, enforceQuotas, GatewayError, recordUsage, resolveApi } from "@/lib/gateway";
+import {
+  authenticateApiKey,
+  callProvider,
+  chargeForRequest,
+  enforceQuotas,
+  GatewayError,
+  recordUsage,
+  resolveApi,
+} from "@/lib/gateway";
 import { getMaintenance } from "@/lib/settings";
+import { recordObservedResponse } from "@/lib/observed-responses";
+import { detectContentKind } from "@/lib/response-schema";
 
 export type GatewayRequest = {
   slug: string;
@@ -12,15 +22,20 @@ export type GatewayRequest = {
 
 function errorResponse(error: unknown, requestId: string) {
   if (error instanceof GatewayError) {
+    // Upstream failures keep their real status and body so the caller sees
+    // exactly what the provider returned.
+    const status = error.upstreamStatus ?? error.status;
     return NextResponse.json(
       {
         error: {
           code: error.code,
           message: error.message,
           request_id: requestId,
+          upstream_status: error.upstreamStatus ?? null,
+          upstream_body: error.upstreamBody ?? null,
         },
       },
-      { status: error.status },
+      { status },
     );
   }
   console.error("[gateway] unexpected error", error);
@@ -104,6 +119,18 @@ export async function handleGatewayRequest({
         ipAddress: request.headers.get("x-forwarded-for") ?? null,
         userAgent: request.headers.get("user-agent") ?? null,
       });
+
+      if (error instanceof GatewayError && error.upstreamBody !== undefined) {
+        await recordObservedResponse({
+          apiId: api.id,
+          statusCode: error.upstreamStatus ?? error.status,
+          contentType: error.upstreamContentType ?? null,
+          body: error.upstreamBody,
+          durationMs: Date.now() - startedAt,
+          source: "live",
+        });
+      }
+
       throw error;
     }
 
@@ -124,12 +151,24 @@ export async function handleGatewayRequest({
       userAgent: request.headers.get("user-agent") ?? null,
     });
 
+    await recordObservedResponse({
+      apiId: api.id,
+      statusCode: result.status,
+      contentType: result.contentType,
+      body: result.body,
+      durationMs: result.durationMs,
+      source: "live",
+    });
+
     return NextResponse.json(
       {
         data: result.body,
         meta: {
           request_id: requestId,
           api: api.slug,
+          status: result.status,
+          content_type: result.contentType,
+          content_kind: detectContentKind(result.contentType),
           credits_used: api.creditCost ?? 1,
           credits_remaining: balance,
           duration_ms: result.durationMs,
@@ -140,6 +179,7 @@ export async function handleGatewayRequest({
         headers: {
           "x-request-id": requestId,
           "x-credits-remaining": String(balance),
+          "x-upstream-status": String(result.status),
         },
       },
     );

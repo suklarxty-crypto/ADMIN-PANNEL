@@ -36,6 +36,13 @@
       "when": 1797872930647,
       "tag": "0004_auth_schema_sync",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797954655120,
+      "tag": "0005_black_silver_fox",
+      "breakpoints": true
     }
   ]
 }

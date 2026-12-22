@@ -41,6 +41,9 @@ export class GatewayError extends Error {
     public code: GatewayErrorCode,
     message: string,
     public status = 400,
+    public upstreamStatus?: number,
+    public upstreamBody?: unknown,
+    public upstreamContentType?: string,
   ) {
     super(message);
     this.name = "GatewayError";
@@ -284,6 +287,7 @@ export async function enforceQuotas(
 export type ProviderCallResult = {
   status: number;
   body: unknown;
+  contentType: string;
   durationMs: number;
 };
 
@@ -425,6 +429,7 @@ export async function callProvider(params: {
 
     const durationMs = Date.now() - startedAt;
     const text = await response.text();
+    const contentType = response.headers.get("content-type") ?? "text/plain";
     let parsed: unknown = text;
     try {
       parsed = text ? JSON.parse(text) : null;
@@ -437,10 +442,15 @@ export async function callProvider(params: {
         .update(apiProviders)
         .set({ lastError: `HTTP ${response.status}`, lastTestedAt: new Date() })
         .where(eq(apiProviders.id, provider.id));
+      // The upstream status and body are preserved so the client and the
+      // documentation see the real error instead of a generic failure.
       throw new GatewayError(
         "provider_error",
         `Upstream provider returned ${response.status}.`,
-        502,
+        response.status,
+        response.status,
+        parsed,
+        contentType,
       );
     }
 
@@ -449,7 +459,7 @@ export async function callProvider(params: {
       .set({ lastError: null, lastTestedAt: new Date(), lastSuccessAt: new Date() })
       .where(eq(apiProviders.id, provider.id));
 
-    return { status: response.status, body: parsed, durationMs };
+    return { status: response.status, body: parsed, contentType, durationMs };
   } catch (error) {
     if (error instanceof GatewayError) throw error;
     if (error instanceof Error && error.name === "AbortError") {
