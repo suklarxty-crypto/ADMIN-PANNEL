@@ -2,10 +2,11 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { admin, createAccessControl, twoFactor } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
+import { APIError } from "better-auth/api";
 import { eq } from "drizzle-orm";
 import { db } from "./db";
 import * as schema from "./schema";
-import { checkIpAllowlist, recordSecurityEvent } from "./security";
+import { checkIpAllowlist, clientIp, recordSecurityEvent } from "./security";
 import { checkRateLimit } from "./rate-limit";
 import { sendEmail } from "./mail";
 
@@ -214,10 +215,7 @@ const auth = betterAuth({
       if (path === "/sign-in/email" || path === "/sign-in/username") {
         const body = (context.body ?? {}) as { email?: string };
         const identifier = (body.email ?? "").trim().toLowerCase();
-        const ip =
-          headers?.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-          headers?.get("x-real-ip") ??
-          "unknown";
+        const ip = clientIp(headers ?? new Headers()) ?? "unknown";
 
         const perUser = await checkRateLimit(
           "auth:signin:identifier",
@@ -243,10 +241,7 @@ const auth = betterAuth({
       const hookPath = (context as { path?: string }).path;
       if (hookPath !== "/sign-in/email") return {};
       const headers = context.request?.headers;
-      const ip =
-        headers?.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-        headers?.get("x-real-ip") ??
-        null;
+      const ip = clientIp(headers ?? new Headers());
       const body = (context.body ?? {}) as { email?: string };
       const email = body.email ?? null;
 
@@ -284,17 +279,17 @@ const auth = betterAuth({
          */
         before: async (session, context) => {
           const headers = context?.headers ?? context?.request?.headers;
-          const ip =
-            headers?.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-            headers?.get("x-real-ip") ??
-            null;
+          const ip = clientIp(headers ?? new Headers());
 
           const adminRow = await db.query.adminRoles.findFirst({
             where: eq(schema.adminRoles.userId, session.userId),
           });
           if (!adminRow) return;
 
-          const decision = await checkIpAllowlist(ip, "all");
+          const decision = await checkIpAllowlist(
+            ip,
+            adminRow.role === "super_admin" ? "owner" : "all",
+          );
           if (!decision.allowed) {
             await recordSecurityEvent({
               type: "auth.admin_ip_blocked",
@@ -305,7 +300,10 @@ const auth = betterAuth({
               metadata: { role: adminRow.role },
               notifyOwner: true,
             });
-            throw new Error(decision.reason ?? "Sign-in from this IP is not allowed.");
+            throw new APIError(403, {
+              message: decision.reason ?? "Sign-in from this IP is not allowed.",
+              code: "IP_NOT_ALLOWED",
+            });
           }
 
           await recordSecurityEvent({
@@ -319,12 +317,9 @@ const auth = betterAuth({
           });
 
           // The owner account must have two-factor authentication enabled.
-          // `OWNER_2FA_BYPASS=true` is the recovery path so the owner can
-          // never be permanently locked out.
-          if (
-            adminRow.role === "super_admin" &&
-            process.env.OWNER_2FA_BYPASS !== "true"
-          ) {
+          // There is no bypass: the owner must always confirm with a second
+          // factor, otherwise the session is refused.
+          if (adminRow.role === "super_admin") {
             const owner = await db.query.user.findFirst({
               where: eq(schema.user.id, session.userId),
               columns: { twoFactorEnabled: true },
@@ -337,9 +332,11 @@ const auth = betterAuth({
                 severity: "critical",
                 notifyOwner: true,
               });
-              throw new Error(
-                "Two-factor authentication must be enabled for the owner account.",
-              );
+              throw new APIError(403, {
+                message:
+                  "Two-factor authentication must be enabled for the owner account.",
+                code: "OWNER_2FA_REQUIRED",
+              });
             }
           }
         },

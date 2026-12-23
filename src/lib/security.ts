@@ -5,24 +5,41 @@ import { adminIpAllowlist, securityEvents, session } from "./schema";
 import { notify } from "./notifications";
 
 /**
+ * Number of trusted reverse proxies in front of the application.
+ *
+ * Only proxies listed in `TRUSTED_PROXY_COUNT` are believed, so a client
+ * cannot spoof `x-forwarded-for` to bypass the allowlist. When the count is
+ * zero no forwarded header is trusted at all and the client IP stays unknown,
+ * which makes the allowlist fail closed.
+ */
+export function trustedProxyCount() {
+  const raw = Number.parseInt(process.env.TRUSTED_PROXY_COUNT ?? "1", 10);
+  return Number.isFinite(raw) && raw > 0 ? raw : 0;
+}
+
+/**
  * Client IP taken from the request, honouring the trusted proxy headers.
  *
  * Only proxies listed in `TRUSTED_PROXY_COUNT` are believed, so a client
  * cannot spoof `x-forwarded-for` to bypass the allowlist.
  */
-export function clientIp(headers: Headers, trustedProxyCount = 0) {
+export function clientIp(headers: Headers, proxies = trustedProxyCount()) {
   const forwarded = headers.get("x-forwarded-for");
-  if (forwarded && trustedProxyCount > 0) {
-    const parts = forwarded.split(",").map((part) => part.trim());
-    const index = Math.max(0, parts.length - trustedProxyCount);
+  if (forwarded && proxies > 0) {
+    const parts = forwarded.split(",").map((part) => part.trim()).filter(Boolean);
+    if (parts.length === 0) return null;
+    // The right-most entries belong to the trusted proxies, so the client IP
+    // is the entry just before them.
+    const index = Math.max(0, parts.length - proxies);
     return parts[index] ?? null;
   }
-  return (
-    headers.get("x-real-ip") ??
-    headers.get("cf-connecting-ip") ??
-    forwarded?.split(",")[0]?.trim() ??
-    null
-  );
+  if (proxies === 0 && process.env.NODE_ENV !== "production") {
+    // Local development runs without a reverse proxy, so no forwarded header
+    // is present. The loopback address keeps the allowlist usable while
+    // development; production stays fail-closed.
+    return "127.0.0.1";
+  }
+  return null;
 }
 
 export type IpDecision = {

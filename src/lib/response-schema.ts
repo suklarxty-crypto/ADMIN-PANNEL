@@ -99,7 +99,7 @@ export function inferSchema(payload: unknown): ResponseSchema {
             type: childType,
             nullable: record[key] === null,
             description: null,
-            sample: redactValue(record[key]),
+            sample: redactValue(record[key], key),
           });
         }
         walk(record[key], childPath, depth + 1);
@@ -134,7 +134,7 @@ export function isSensitiveKey(key: string) {
 }
 
 const PHONE_PATTERN = /^[+]?[\d\s-]{10,15}$/;
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_PATTERN = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
 
 /**
  * Replaces sensitive values with a placeholder. The shape of the value is
@@ -154,7 +154,7 @@ export function redactValue(value: unknown, key?: string): unknown {
     if (PHONE_PATTERN.test(value) && value.replace(/\D/g, "").length >= 10) {
       return "[phone redacted]";
     }
-    return value;
+    return redactText(value);
   }
 
   if (Array.isArray(value)) {
@@ -172,6 +172,30 @@ export function redactValue(value: unknown, key?: string): unknown {
   }
 
   return value;
+}
+
+const SECRET_ASSIGNMENT_PATTERN =
+  /(["']?\b(?:api[_-]?key|apiKey|token|access[_-]?token|refresh[_-]?token|secret|client[_-]?secret|password|passwd|authorization|auth|bearer|session[_-]?id|cookie|otp|pin|private[_-]?key|signature)\b["']?\s*[:=]\s*)("?)([^"'\s,;}&]{1,})("?)/gi;
+
+const EMAIL_ASSIGNMENT_PATTERN =
+  /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+
+/**
+ * Redacts credentials, e-mail addresses and phone numbers inside a plain
+ * text payload so a non-JSON response can never publish a secret.
+ */
+export function redactText(text: string) {
+  let out = text.replace(
+    SECRET_ASSIGNMENT_PATTERN,
+    (_match, prefix: string, quote: string) =>
+      `${prefix}${quote}[redacted]${quote}`,
+  );
+  out = out.replace(EMAIL_ASSIGNMENT_PATTERN, "[email redacted]");
+  out = out.replace(
+    /(?<![\d+])\+?\d[\d\s-]{9,14}\d(?![\d])/g,
+    "[phone redacted]",
+  );
+  return out;
 }
 
 /** Produces the sanitized sample stored alongside the observed response. */

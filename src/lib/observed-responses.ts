@@ -4,6 +4,7 @@ import { apiObservedResponses } from "./schema";
 import {
   detectContentKind,
   inferSchema,
+  redactText,
   sanitizeSample,
   type ContentKind,
 } from "./response-schema";
@@ -24,7 +25,7 @@ export async function recordObservedResponse(params: {
 }) {
   const contentKind: ContentKind = detectContentKind(params.contentType);
   const isJson = contentKind === "json";
-  const payload = isJson ? params.body : { text: String(params.body ?? "") };
+  const payload = isJson ? params.body : { text: redactText(String(params.body ?? "")) };
 
   const schema = isJson
     ? inferSchema(params.body)
@@ -32,7 +33,7 @@ export async function recordObservedResponse(params: {
 
   const sample = isJson
     ? sanitizeSample(params.body)
-    : { text: String(params.body ?? "").slice(0, 500) };
+    : { text: redactText(String(params.body ?? "")).slice(0, 500) };
 
   await db.insert(apiObservedResponses).values({
     id: crypto.randomUUID(),
