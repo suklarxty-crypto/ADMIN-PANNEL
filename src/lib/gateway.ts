@@ -16,6 +16,7 @@ import {
 import { hashApiKey, isApiKeyFormat } from "./api-keys";
 import { decryptSecret } from "./crypto";
 import { checkRateLimit } from "./rate-limit";
+import { countToday, countThisMonth, resolveLimits } from "./limits";
 import { deductCredits } from "./credits";
 
 export type GatewayErrorCode =
@@ -236,13 +237,17 @@ export async function enforceQuotas(
   api: typeof apiCatalog.$inferSelect,
 ) {
   const key = ctx.apiKey;
-  const limit = key.monthlyQuota ?? api.monthlyQuota;
+
+  // The effective limits come from the same resolver the dashboard and the
+  // Live Tester use: customer override → API key quota → pricing row →
+  // catalogue defaults. The server is the only authority.
+  const limits = await resolveLimits(api.id, ctx.customer.id, key.id);
 
   const monthStart = new Date();
   monthStart.setUTCDate(1);
   monthStart.setUTCHours(0, 0, 0, 0);
 
-  const [usage] = await db
+  const [keyUsage] = await db
     .select({ count: sql<number>`count(*)::int` })
     .from(apiUsageLogs)
     .where(
@@ -252,12 +257,36 @@ export async function enforceQuotas(
       ),
     );
 
-  if (limit > 0 && (usage?.count ?? 0) >= limit) {
+  // The request quota is granted per key, so it is counted per key.
+  if (limits.requestQuota > 0 && (keyUsage?.count ?? 0) >= limits.requestQuota) {
     throw new GatewayError(
       "quota_exceeded",
       "Monthly quota for this API key has been reached.",
       429,
     );
+  }
+
+  // The daily and monthly limits are granted per customer and per API.
+  if (limits.dailyLimit > 0) {
+    const today = await countToday(api.id, ctx.customer.id);
+    if (today >= limits.dailyLimit) {
+      throw new GatewayError(
+        "quota_exceeded",
+        "Daily request limit reached for this API.",
+        429,
+      );
+    }
+  }
+
+  if (limits.monthlyLimit > 0) {
+    const month = await countThisMonth(api.id, ctx.customer.id);
+    if (month >= limits.monthlyLimit) {
+      throw new GatewayError(
+        "quota_exceeded",
+        "Monthly request limit reached for this API.",
+        429,
+      );
+    }
   }
 
   const rate = await checkRateLimit(
@@ -273,15 +302,6 @@ export async function enforceQuotas(
       429,
     );
   }
-
-  const daily = await checkRateLimit("apikey:day", key.id, limit || 0, "day");
-  if (limit > 0 && !daily.allowed) {
-    throw new GatewayError(
-      "quota_exceeded",
-      "Daily request limit reached for this key.",
-      429,
-    );
-  }
 }
 
 export type ProviderCallResult = {
@@ -290,6 +310,139 @@ export type ProviderCallResult = {
   contentType: string;
   durationMs: number;
 };
+
+/**
+ * A parameter declared by a catalogue entry.
+ *
+ * `name` is the name the customer uses, `upstream` is the name the provider
+ * expects (it defaults to `name`), `aliases` are additional accepted public
+ * names and `default` is used when the customer omits an optional parameter.
+ */
+export type ApiParamSpec = {
+  name: string;
+  type?: string;
+  required?: boolean;
+  description?: string;
+  upstream?: string;
+  aliases?: string[];
+  default?: string;
+};
+
+type CatalogApi = {
+  endpoint: string;
+  requiredParams: unknown;
+  optionalParams: unknown;
+};
+
+function parseParamSpecs(value: unknown): ApiParamSpec[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter(
+      (entry): entry is ApiParamSpec =>
+        !!entry && typeof entry === "object" && typeof (entry as ApiParamSpec).name === "string",
+    )
+    .map((entry) => ({
+      ...entry,
+      aliases: Array.isArray(entry.aliases) ? entry.aliases : undefined,
+    }));
+}
+
+/** Every placeholder used by the endpoint template, in order of appearance. */
+export function endpointPlaceholders(endpoint: string) {
+  return [...endpoint.matchAll(/\{([a-zA-Z0-9_]+)\}/g)].map((match) => match[1]);
+}
+
+export type ResolvedApiParams = {
+  /** Query string parameters that are forwarded to the upstream. */
+  query: Record<string, string>;
+  /** Values that fill the `{placeholder}` slots of the endpoint template. */
+  template: Record<string, string>;
+  /** Required parameters the customer did not supply. */
+  missing: string[];
+};
+
+/**
+ * Validates the customer request against the catalogue contract and maps the
+ * public parameter names onto the names the upstream provider expects.
+ *
+ * The catalogue is the source of truth: unknown parameters are not forwarded,
+ * required parameters must be present and the upstream only ever sees the
+ * parameter names the catalogue declares.
+ */
+export function resolveApiParams(
+  api: CatalogApi,
+  query: Record<string, string>,
+  body?: unknown,
+): ResolvedApiParams {
+  const required = parseParamSpecs(api.requiredParams).map((spec) => ({
+    ...spec,
+    required: spec.required !== false,
+  }));
+  const optional = parseParamSpecs(api.optionalParams).map((spec) => ({
+    ...spec,
+    required: false,
+  }));
+  const specs = [...required, ...optional];
+
+  const bodyRecord =
+    body && typeof body === "object" && !Array.isArray(body)
+      ? (body as Record<string, unknown>)
+      : null;
+
+  const placeholders = endpointPlaceholders(api.endpoint);
+  const placeholderSet = new Set(placeholders.map((name) => name.toLowerCase()));
+
+  const upstreamQuery: Record<string, string> = {};
+  const template: Record<string, string> = {};
+  const missing: string[] = [];
+
+  const pick = (names: string[]) => {
+    for (const name of names) {
+      const fromQuery = query[name];
+      if (fromQuery !== undefined && fromQuery !== "") return fromQuery;
+      const fromBody = bodyRecord?.[name];
+      if (fromBody !== undefined && fromBody !== null && fromBody !== "") {
+        return String(fromBody);
+      }
+    }
+    return undefined;
+  };
+
+  for (const spec of specs) {
+    const names = [spec.name, ...(spec.aliases ?? [])];
+    const upstreamName = spec.upstream ?? spec.name;
+    let value = pick(names);
+    if (value === undefined && spec.default !== undefined) value = spec.default;
+
+    if (value === undefined) {
+      if (spec.required) missing.push(spec.name);
+      continue;
+    }
+
+    const placeholder = placeholders.find(
+      (name) =>
+        name.toLowerCase() === spec.name.toLowerCase() ||
+        name.toLowerCase() === upstreamName.toLowerCase(),
+    );
+    if (placeholder) {
+      template[placeholder] = value;
+      continue;
+    }
+
+    upstreamQuery[upstreamName] = value;
+  }
+
+  // A placeholder that no declared parameter covers is a catalogue error.
+  for (const placeholder of placeholders) {
+    const lowered = placeholder.toLowerCase();
+    if (lowered === "api_key" || lowered === "key" || lowered === "apikey") continue;
+    if (template[placeholder] === undefined) {
+      missing.push(placeholder);
+    }
+  }
+
+  return { query: upstreamQuery, template, missing };
+}
 
 /**
  * Upstream endpoints may embed values in the path, for example
@@ -341,18 +494,14 @@ export async function callProvider(params: {
   timeoutMs?: number;
 }): Promise<ProviderCallResult> {
   const { api, method, query, body } = params;
-  if (!api.providerId) {
-    throw new GatewayError(
-      "provider_not_configured",
-      "This API has no provider configured.",
-      503,
-    );
-  }
 
-  const provider = await db.query.apiProviders.findFirst({
-    where: eq(apiProviders.id, api.providerId),
-  });
-  if (!provider || provider.status !== "active") {
+  const provider = params.providerId
+    ? await db.query.apiProviders.findFirst({
+        where: eq(apiProviders.id, params.providerId),
+      })
+    : null;
+
+  if (params.providerId && (!provider || provider.status !== "active")) {
     throw new GatewayError(
       "provider_not_configured",
       "The upstream provider is unavailable.",
@@ -360,56 +509,108 @@ export async function callProvider(params: {
     );
   }
 
-  const credentials = await db
-    .select()
-    .from(providerCredentials)
-    .where(eq(providerCredentials.providerId, provider.id));
-
-  if (credentials.length === 0 && provider.credentialReference) {
+  // The provider row owns the upstream host: script providers resolve their
+  // base URL from the operator supplied environment variable at seed time.
+  const baseUrl = provider?.baseUrl ?? api.baseUrl ?? null;
+  if (!baseUrl) {
     throw new GatewayError(
       "provider_not_configured",
-      `No credentials are stored for provider "${provider.name}". Add them in Provider Secrets.`,
+      "This API has no upstream base URL configured.",
       503,
     );
   }
 
-  const headers: Record<string, string> = { accept: "application/json" };
+  const credentials = provider
+    ? await db
+        .select()
+        .from(providerCredentials)
+        .where(eq(providerCredentials.providerId, provider.id))
+    : [];
+
+  const needsCredential =
+    api.authType !== "none" ||
+    endpointPlaceholders(api.endpoint).some((name) => {
+      const lowered = name.toLowerCase();
+      return lowered === "api_key" || lowered === "key" || lowered === "apikey";
+    });
+
+  if (needsCredential && credentials.length === 0) {
+    throw new GatewayError(
+      "provider_not_configured",
+      provider
+        ? `No credentials are stored for provider "${provider.name}". Add them in Provider Secrets.`
+        : "No upstream credentials are configured for this API. Add them in Provider Secrets.",
+      503,
+    );
+  }
+
+  const headers: Record<string, string> = {
+    accept: "application/json",
+    // Several public upstreams (Nominatim, Wikipedia) reject requests that do
+    // not identify themselves.
+    "user-agent": "ANSH-AFT-API-Pannel/1.0 (+https://ansh-aft.test)",
+  };
   const credentialValues = new Map<string, string>();
   for (const credential of credentials) {
     const value = decryptSecret(credential.encryptedValue);
-    credentialValues.set(credential.key.toUpperCase(), value);
-    switch (credential.key.toUpperCase()) {
+    const rawKey = credential.key.trim();
+    const upper = rawKey.toUpperCase();
+    credentialValues.set(upper, value);
+    credentialValues.set(rawKey, value);
+    const suffix = upper.includes(".")
+      ? upper.slice(upper.lastIndexOf(".") + 1)
+      : upper;
+    switch (suffix) {
       case "API_KEY":
         headers["x-api-key"] = value;
         break;
       case "AUTHORIZATION":
-        headers.authorization = value.startsWith("Bearer ") ? value : `Bearer ${value}`;
+      case "TOKEN":
+        headers.authorization = value.startsWith("Bearer ")
+          ? value
+          : `Bearer ${value}`;
         break;
       case "HEADER":
         headers[credential.hint ?? "x-provider-key"] = value;
         break;
       default:
-        headers[credential.key.toUpperCase().replace(/-/g, "_")] = value;
+        headers[suffix.replace(/-/g, "_")] = value;
     }
   }
 
+  const resolved = resolveApiParams(api, query, body);
+  if (resolved.missing.length > 0) {
+    throw new GatewayError(
+      "invalid_request",
+      `Missing required parameter${resolved.missing.length > 1 ? "s" : ""}: ${resolved.missing.join(", ")}.`,
+      400,
+    );
+  }
+
+  const templateValues = new Map<string, string>(
+    Object.entries(resolved.template),
+  );
+  for (const [key, value] of Object.entries(query)) {
+    if (!templateValues.has(key)) templateValues.set(key, value);
+  }
+
   const target = new URL(
-    `${provider.baseUrl.replace(/\/$/, "")}${resolveEndpointTemplate(
+    `${baseUrl.replace(/\/$/, "")}${resolveEndpointTemplate(
       api.endpoint,
-      query,
+      Object.fromEntries(templateValues),
       credentialValues,
     )}`,
   );
-  for (const [key, value] of Object.entries(query)) {
+  for (const [key, value] of Object.entries(resolved.query)) {
     target.searchParams.set(key, value);
   }
   // Upstreams that expect the secret in the query string instead of a header.
-  if (provider.authMethod === "query_key") {
+  if (provider?.authMethod === "query_key") {
     const secret =
       credentialValues.get("API_KEY") ?? credentialValues.get("KEY") ?? "";
     target.searchParams.set("key", secret);
   }
-  assertAllowedUpstream(target.toString(), provider.baseUrl);
+  assertAllowedUpstream(target.toString(), baseUrl);
 
   const controller = new AbortController();
   const timeout = setTimeout(

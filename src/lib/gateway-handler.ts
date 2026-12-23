@@ -107,20 +107,31 @@ export async function handleGatewayRequest({
         providerId: api.providerId,
       });
     } catch (error) {
-      await recordUsage({
-        ctx,
-        api,
-        statusCode: error instanceof GatewayError ? error.status : 500,
-        success: false,
-        durationMs: Date.now() - startedAt,
-        creditsUsed: 0,
-        errorCode: error instanceof GatewayError ? error.code : "internal_error",
-        errorMessage: error instanceof Error ? error.message : "Unknown error",
-        ipAddress: request.headers.get("x-forwarded-for") ?? null,
-        userAgent: request.headers.get("user-agent") ?? null,
-      });
+      // A request the server rejected before it reached the upstream (for
+      // example a missing required parameter) must not consume the customer
+      // quota: no upstream request was made.
+      const countsAgainstQuota =
+        !(error instanceof GatewayError) || error.code !== "invalid_request";
 
-      if (error instanceof GatewayError && error.upstreamBody !== undefined) {
+      if (countsAgainstQuota) {
+        await recordUsage({
+          ctx,
+          api,
+          statusCode: error instanceof GatewayError ? error.status : 500,
+          success: false,
+          durationMs: Date.now() - startedAt,
+          creditsUsed: 0,
+          errorCode: error instanceof GatewayError ? error.code : "internal_error",
+          errorMessage: error instanceof Error ? error.message : "Unknown error",
+          ipAddress: request.headers.get("x-forwarded-for") ?? null,
+          userAgent: request.headers.get("user-agent") ?? null,
+        });
+      }
+
+      if (
+        error instanceof GatewayError &&
+        error.upstreamBody !== undefined
+      ) {
         await recordObservedResponse({
           apiId: api.id,
           statusCode: error.upstreamStatus ?? error.status,
