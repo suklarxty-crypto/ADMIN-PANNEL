@@ -12,8 +12,36 @@ import {
   recordUsage,
 } from "@/lib/gateway";
 import { resolveCustomerApis } from "@/lib/access";
+import {
+  detectContentKind,
+  inferSchema,
+  sanitizeSample,
+} from "@/lib/response-schema";
+import { recordObservedResponse } from "@/lib/observed-responses";
 
 export const dynamic = "force-dynamic";
+
+function describe(
+  body: unknown,
+  contentType: string | null,
+  status: number,
+  durationMs: number,
+) {
+  const kind = detectContentKind(contentType);
+  const schema =
+    kind === "json"
+      ? inferSchema(body)
+      : { fields: [], rootType: "string" as const, fieldCount: 0 };
+  const sample =
+    kind === "json"
+      ? sanitizeSample(body)
+      : String(body ?? "").slice(0, 500);
+  const sizeBytes =
+    typeof body === "string"
+      ? Buffer.byteLength(body)
+      : Buffer.byteLength(JSON.stringify(body ?? null));
+  return { kind, schema, sample, sizeBytes, status, durationMs };
+}
 
 const testSchema = z.object({
   apiId: z.string().min(1),
@@ -147,31 +175,106 @@ export async function POST(request: Request) {
         metadata: { source: "api-tester" },
       });
 
+      const info = describe(
+        result.body,
+        result.contentType,
+        result.status,
+        result.durationMs,
+      );
+
+      try {
+        await recordObservedResponse({
+          apiId: api.id,
+          statusCode: result.status,
+          contentType: result.contentType,
+          body: result.body,
+          durationMs: result.durationMs,
+          source: "tester",
+        });
+      } catch (error) {
+        console.error("[api-tester] could not record observed response", error);
+      }
+
       return NextResponse.json({
         data: {
+          ok: true,
           status: result.status,
+          contentType: result.contentType,
+          contentKind: info.kind,
+          sizeBytes: info.sizeBytes,
           durationMs: result.durationMs,
           body: result.body,
+          schema: info.schema.fields,
+          sample: info.sample,
           creditsUsed: api.creditCost ?? 1,
           creditsRemaining: balance,
           requestId: ctx.requestId,
         },
       });
     } catch (error) {
+      const failed = error instanceof GatewayError ? error : null;
       await recordUsage({
         ctx,
         api,
-        statusCode: error instanceof GatewayError ? error.status : 500,
+        statusCode: failed?.upstreamStatus ?? failed?.status ?? 500,
         success: false,
         durationMs: Date.now() - startedAt,
         creditsUsed: 0,
-        errorCode: error instanceof GatewayError ? error.code : "internal_error",
+        errorCode: failed?.code ?? "internal_error",
         errorMessage: error instanceof Error ? error.message : "Unknown error",
         metadata: { source: "api-tester" },
       });
+
+      if (failed?.upstreamStatus !== undefined) {
+        const info = describe(
+          failed.upstreamBody,
+          failed.upstreamContentType ?? null,
+          failed.upstreamStatus,
+          Date.now() - startedAt,
+        );
+        try {
+          await recordObservedResponse({
+            apiId: api.id,
+            statusCode: failed.upstreamStatus,
+            contentType: failed.upstreamContentType ?? null,
+            body: failed.upstreamBody,
+            durationMs: info.durationMs,
+            source: "tester",
+          });
+        } catch (recordError) {
+          console.error("[api-tester] could not record observed response", recordError);
+        }
+        return NextResponse.json(
+          {
+            data: {
+              ok: false,
+              status: failed.upstreamStatus,
+              contentType: failed.upstreamContentType ?? null,
+              contentKind: info.kind,
+              sizeBytes: info.sizeBytes,
+              durationMs: info.durationMs,
+              body: failed.upstreamBody,
+              schema: info.schema.fields,
+              sample: info.sample,
+              creditsUsed: 0,
+              requestId: ctx.requestId,
+              errorCode: failed.code,
+            },
+            error: failed.message,
+          },
+          { status: failed.upstreamStatus },
+        );
+      }
+
       throw error;
     }
   } catch (error) {
+    if (error instanceof GatewayError) {
+      return NextResponse.json(
+        { error: error.message, code: error.code },
+        { status: error.status },
+      );
+    }
     return serverError(error);
   }
 }

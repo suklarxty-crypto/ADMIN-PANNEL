@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { requireAdminApi, serverError } from "@/lib/api";
+import { requireModuleApi, serverError } from "@/lib/api";
 import { getSetting, setSetting } from "@/lib/settings";
 import { writeAudit } from "@/lib/audit";
 
@@ -18,7 +18,7 @@ const KEYS = [
 ] as const;
 
 export async function GET() {
-  const auth = await requireAdminApi();
+  const auth = await requireModuleApi("settings");
   if (auth.response) return auth.response;
 
   const entries = await Promise.all(
@@ -38,7 +38,7 @@ const schema = z.object({
 });
 
 export async function PUT(request: Request) {
-  const auth = await requireAdminApi();
+  const auth = await requireModuleApi("settings");
   if (auth.response) return auth.response;
 
   try {

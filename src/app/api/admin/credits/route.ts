@@ -3,7 +3,7 @@ import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { creditTransactions, user } from "@/lib/schema";
-import { requireAdminApi, serverError } from "@/lib/api";
+import { requireModuleApi, serverError } from "@/lib/api";
 import { grantCredits } from "@/lib/credits";
 import { writeAudit } from "@/lib/audit";
 import { notify } from "@/lib/notifications";
@@ -11,7 +11,7 @@ import { notify } from "@/lib/notifications";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const auth = await requireAdminApi();
+  const auth = await requireModuleApi("credits");
   if (auth.response) return auth.response;
 
   const url = new URL(request.url);
@@ -73,7 +73,7 @@ const adjustSchema = z.object({
 });
 
 export async function POST(request: Request) {
-  const auth = await requireAdminApi();
+  const auth = await requireModuleApi("credits");
   if (auth.response) return auth.response;
 
   try {

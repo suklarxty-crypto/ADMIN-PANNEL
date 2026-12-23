@@ -9,6 +9,7 @@ import {
   ShoppingBag,
   LifeBuoy,
   ArrowRight,
+  Wallet,
 } from "lucide-react";
 import { requireCustomer } from "@/lib/session";
 import { db } from "@/lib/db";
@@ -31,6 +32,7 @@ import { formatCurrency, formatDate, formatNumber, relativeTime } from "@/lib/ut
 import {
   listCustomerApisForUser,
 } from "@/lib/access";
+import { getWallet } from "@/lib/wallet";
 
 export const metadata: Metadata = { title: "Overview" };
 export const dynamic = "force-dynamic";
@@ -120,6 +122,7 @@ export default async function CustomerDashboardPage() {
     .orderBy(desc(subscriptions.createdAt));
 
   const ownedApis = await listCustomerApisForUser(userId);
+  const wallet = await getWallet(userId);
 
   const recentLogs = await db
     .select()
@@ -231,6 +234,13 @@ export default async function CustomerDashboardPage() {
           }
           icon={<Package className="h-5 w-5" />}
           tone="success"
+        />
+        <StatCard
+          label="Wallet balance"
+          value={formatCurrency(wallet.balance / 100, "INR")}
+          hint="Use it to pay for APIs"
+          icon={<Wallet className="h-5 w-5" />}
+          tone="info"
         />
       </div>
 

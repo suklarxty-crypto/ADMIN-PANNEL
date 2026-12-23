@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { CodeBlock } from "@/components/public/code-block";
 import { Reveal, SectionHeading } from "@/components/public/reveal";
 import { getPublicApi } from "@/lib/catalog";
+import { latestObservedResponse } from "@/lib/observed-responses";
 import { getSessionInfo } from "@/lib/session";
 import { formatCurrency, formatNumber } from "@/lib/utils";
 
@@ -39,6 +40,10 @@ export default async function ApiDetailPage({ params }: Params) {
   if (!api) notFound();
 
   const session = await getSessionInfo();
+  const observed = await latestObservedResponse(api.id);
+  const observedText = observed
+    ? JSON.stringify(observed.sample, null, 2)
+    : null;
   const signedIn = Boolean(session);
   const accessHref = signedIn
     ? `/dashboard/apis?purchase=${api.slug}`
@@ -217,15 +222,36 @@ export default async function ApiDetailPage({ params }: Params) {
             </div>
             <div>
               <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-[var(--color-subtle)]">
-                Example response
+                Observed response
               </h2>
-              <CodeBlock
-                language="json"
-                code={
-                  api.responseExample ??
-                  `{\n  "data": {},\n  "meta": { "request_id": "…" }\n}`
-                }
-              />
+              {observed && observedText ? (
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-2 text-[10.5px] text-[var(--color-subtle)]">
+                    <span
+                      className={
+                        observed.statusCode >= 200 && observed.statusCode < 300
+                          ? "rounded bg-[rgba(34,197,94,0.12)] px-1.5 py-0.5 font-semibold text-[var(--color-success)]"
+                          : "rounded bg-[rgba(239,68,68,0.12)] px-1.5 py-0.5 font-semibold text-[var(--color-danger)]"
+                      }
+                    >
+                      HTTP {observed.statusCode}
+                    </span>
+                    <span>{observed.contentType ?? "unknown type"}</span>
+                    <span>{observed.durationMs} ms</span>
+                    <span>{observed.fieldCount} fields</span>
+                  </div>
+                  <CodeBlock language="json" code={observedText.slice(0, 4000)} />
+                  <p className="text-[10px] leading-relaxed text-[var(--color-subtle)]">
+                    Captured from a real gateway response. Sensitive values are
+                    redacted before publication.
+                  </p>
+                </div>
+              ) : (
+                <p className="rounded-xl border border-dashed border-[var(--color-border-strong)] bg-[var(--color-surface)] p-4 text-xs leading-relaxed text-[var(--color-muted)]">
+                  No live response has been recorded for this API yet. Documentation
+                  appears here only after a real request has been observed.
+                </p>
+              )}
             </div>
           </section>
 

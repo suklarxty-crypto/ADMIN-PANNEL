@@ -3,7 +3,7 @@ import { asc, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { planApiAccess, plans } from "@/lib/schema";
-import { requireAdminApi, serverError } from "@/lib/api";
+import { requireModuleApi, serverError } from "@/lib/api";
 import { writeAudit } from "@/lib/audit";
 import { slugify } from "@/lib/utils";
 
@@ -30,7 +30,7 @@ const planSchema = z.object({
 });
 
 export async function GET() {
-  const auth = await requireAdminApi();
+  const auth = await requireModuleApi("pricing");
   if (auth.response) return auth.response;
 
   const rows = await db.select().from(plans).orderBy(asc(plans.sortOrder));
@@ -44,7 +44,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const auth = await requireAdminApi();
+  const auth = await requireModuleApi("pricing");
   if (auth.response) return auth.response;
 
   try {

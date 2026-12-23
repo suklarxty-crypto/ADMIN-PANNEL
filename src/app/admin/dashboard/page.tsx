@@ -14,6 +14,10 @@ import {
   Wallet,
 } from "lucide-react";
 import { getDashboardStats } from "@/lib/stats";
+import { db } from "@/lib/db";
+import { eq, sql } from "drizzle-orm";
+import { walletBalances, walletDeposits } from "@/lib/schema";
+import { requireModule } from "@/lib/session";
 import { PageHeader, StatCard, ChartCard } from "@/components/shared";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/badge";
@@ -42,8 +46,23 @@ const RANGE_OPTIONS = [
 ];
 
 export default async function AdminDashboardPage() {
+  await requireModule("dashboard");
   const stats = await getDashboardStats(30);
   const { metrics, charts } = stats;
+
+  const [[pendingDeposits], [walletLiability], [approvedDeposits]] = await Promise.all([
+    db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(walletDeposits)
+      .where(eq(walletDeposits.status, "pending")),
+    db
+      .select({ total: sql<number>`coalesce(sum(${walletBalances.balance}),0)::int` })
+      .from(walletBalances),
+    db
+      .select({ total: sql<number>`coalesce(sum(${walletDeposits.amount}),0)::int` })
+      .from(walletDeposits)
+      .where(eq(walletDeposits.status, "approved")),
+  ]);
 
   const successRate =
     metrics.totalRequests > 0
@@ -78,6 +97,20 @@ export default async function AdminDashboardPage() {
           value={formatCurrency(metrics.totalRevenue, "USD", true)}
           hint={`${formatCurrency(metrics.revenueInRange, "USD", true)} in range`}
           icon={<Banknote className="h-5 w-5" />}
+          tone="success"
+        />
+        <StatCard
+          label="Wallet liabilities"
+          value={formatCurrency((walletLiability?.total ?? 0) / 100, "INR", true)}
+          hint={`${pendingDeposits?.count ?? 0} deposit(s) pending`}
+          icon={<Wallet className="h-5 w-5" />}
+          tone="warning"
+        />
+        <StatCard
+          label="Approved deposits"
+          value={formatCurrency((approvedDeposits?.total ?? 0) / 100, "INR", true)}
+          hint="Lifetime wallet top-ups"
+          icon={<Coins className="h-5 w-5" />}
           tone="success"
         />
         <StatCard

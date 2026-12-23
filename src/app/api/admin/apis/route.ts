@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { apiCatalog } from "@/lib/schema";
-import { requireAdminApi, serverError } from "@/lib/api";
+import { requireModuleApi, serverError } from "@/lib/api";
 import { z } from "zod";
 import { and, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import crypto from "node:crypto";
@@ -38,7 +38,7 @@ const apiSchema = z.object({
 });
 
 export async function GET(request: Request) {
-  const auth = await requireAdminApi();
+  const auth = await requireModuleApi("apis");
   if (auth.response) return auth.response;
 
   const url = new URL(request.url);
@@ -69,7 +69,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const auth = await requireAdminApi();
+  const auth = await requireModuleApi("apis");
   if (auth.response) return auth.response;
 
   try {
@@ -123,7 +123,7 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const auth = await requireAdminApi();
+  const auth = await requireModuleApi("apis");
   if (auth.response) return auth.response;
 
   const url = new URL(request.url);

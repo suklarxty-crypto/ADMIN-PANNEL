@@ -3,7 +3,7 @@ import { asc, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { coupons } from "@/lib/schema";
-import { requireAdminApi, serverError } from "@/lib/api";
+import { requireModuleApi, serverError } from "@/lib/api";
 import { writeAudit } from "@/lib/audit";
 
 export const dynamic = "force-dynamic";
@@ -27,7 +27,7 @@ const couponSchema = z.object({
 });
 
 export async function GET() {
-  const auth = await requireAdminApi();
+  const auth = await requireModuleApi("coupons");
   if (auth.response) return auth.response;
 
   const rows = await db.select().from(coupons).orderBy(desc(coupons.createdAt));
@@ -35,7 +35,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const auth = await requireAdminApi();
+  const auth = await requireModuleApi("coupons");
   if (auth.response) return auth.response;
 
   try {

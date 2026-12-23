@@ -3,12 +3,12 @@ import { and, desc, eq, ilike, or } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { supportTickets, user } from "@/lib/schema";
-import { requireAdminApi, serverError } from "@/lib/api";
+import { requireModuleApi, serverError } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const auth = await requireAdminApi();
+  const auth = await requireModuleApi("support");
   if (auth.response) return auth.response;
 
   const url = new URL(request.url);
@@ -54,7 +54,7 @@ const schema = z.object({
 });
 
 export async function PATCH(request: Request) {
-  const auth = await requireAdminApi();
+  const auth = await requireModuleApi("support");
   if (auth.response) return auth.response;
 
   try {

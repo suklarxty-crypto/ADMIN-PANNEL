@@ -5,6 +5,7 @@ import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { CheckoutPanel } from "@/components/customer/checkout-panel";
 import { requireCustomer } from "@/lib/session";
 import { listPlanCards, priceForApi } from "@/lib/pricing";
+import { getWallet } from "@/lib/wallet";
 import { formatCurrency } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Checkout" };
@@ -22,6 +23,7 @@ export default async function CheckoutPage({
   searchParams: Promise<Search>;
 }) {
   const session = await requireCustomer();
+  const wallet = await getWallet(session.userId);
   const params = await searchParams;
   const interval =
     params.interval === "annual" || params.interval === "custom"
@@ -183,6 +185,7 @@ export default async function CheckoutPage({
           includedApis: selection.includedApis,
         }}
         interval={interval}
+        walletBalance={wallet.balance}
       />
 
       <p className="flex items-center justify-center gap-2 text-[11px] text-[var(--color-subtle)]">

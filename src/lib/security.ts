@@ -127,7 +127,7 @@ export async function recordSecurityEvent(params: {
   if (params.notifyOwner) {
     const owners = await db.query.user.findMany({
       columns: { id: true, email: true },
-      where: (t, { eq: q }) => eq(q.role, "super_admin"),
+      where: (t, { eq }) => eq(t.role, "super_admin"),
     });
     for (const owner of owners) {
       await notify({

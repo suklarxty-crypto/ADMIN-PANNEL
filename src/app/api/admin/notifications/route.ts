@@ -3,12 +3,12 @@ import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { notifications } from "@/lib/schema";
-import { requireAdminApi, serverError } from "@/lib/api";
+import { requireModuleApi, serverError } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const auth = await requireAdminApi();
+  const auth = await requireModuleApi("notifications");
   if (auth.response) return auth.response;
 
   const url = new URL(request.url);
@@ -44,7 +44,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const auth = await requireAdminApi();
+  const auth = await requireModuleApi("notifications");
   if (auth.response) return auth.response;
 
   try {
@@ -83,7 +83,7 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const auth = await requireAdminApi();
+  const auth = await requireModuleApi("notifications");
   if (auth.response) return auth.response;
 
   const body = await request.json();

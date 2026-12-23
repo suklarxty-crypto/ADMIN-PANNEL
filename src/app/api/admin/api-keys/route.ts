@@ -3,7 +3,7 @@ import { and, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { apiKeyApiAccess, customerApiKeys, user } from "@/lib/schema";
-import { requireAdminApi, serverError } from "@/lib/api";
+import { requireModuleApi, serverError } from "@/lib/api";
 import { generateApiKey } from "@/lib/api-keys";
 import { writeAudit } from "@/lib/audit";
 
@@ -19,7 +19,7 @@ const createSchema = z.object({
 });
 
 export async function GET(request: Request) {
-  const auth = await requireAdminApi();
+  const auth = await requireModuleApi("api-keys");
   if (auth.response) return auth.response;
 
   const url = new URL(request.url);
@@ -63,7 +63,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const auth = await requireAdminApi();
+  const auth = await requireModuleApi("api-keys");
   if (auth.response) return auth.response;
 
   try {
@@ -135,7 +135,7 @@ const bulkSchema = z.object({
 });
 
 export async function PATCH(request: Request) {
-  const auth = await requireAdminApi();
+  const auth = await requireModuleApi("api-keys");
   if (auth.response) return auth.response;
 
   try {

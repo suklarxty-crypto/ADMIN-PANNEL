@@ -9,6 +9,7 @@ import {
   grantModuleToAdmin,
   modulesForAdmin,
   revokeModuleFromAdmin,
+  MODULE_DEFINITIONS,
 } from "@/lib/admin-modules";
 import { writeAudit } from "@/lib/audit";
 
@@ -65,7 +66,10 @@ export async function GET() {
       });
     }
 
-    return NextResponse.json({ data });
+    return NextResponse.json({
+      data,
+      modules: MODULE_DEFINITIONS,
+    });
   } catch (error) {
     return serverError(error);
   }

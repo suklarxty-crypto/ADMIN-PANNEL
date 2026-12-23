@@ -2,12 +2,12 @@ import { NextResponse } from "next/server";
 import { and, desc, eq, ilike, or } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { emailLogs } from "@/lib/schema";
-import { requireAdminApi } from "@/lib/api";
+import { requireModuleApi } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const auth = await requireAdminApi();
+  const auth = await requireModuleApi("emails");
   if (auth.response) return auth.response;
 
   const url = new URL(request.url);

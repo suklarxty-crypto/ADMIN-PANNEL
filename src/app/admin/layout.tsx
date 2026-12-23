@@ -20,9 +20,17 @@ export default async function AdminLayout({
     .from(notifications)
     .where(and(eq(notifications.read, false)));
 
+  const nav = ADMIN_NAV.map((group) => ({
+    ...group,
+    items: group.items.filter(
+      (item) =>
+        !item.module || session.isOwner || session.modules.includes(item.module),
+    ),
+  })).filter((group) => group.items.length > 0);
+
   return (
     <div className="flex min-h-screen bg-[var(--color-background)]">
-      <Sidebar groups={ADMIN_NAV} brand="ANSH AFT Admin" />
+      <Sidebar groups={nav} brand="ANSH AFT Admin" />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar
           userName={session.name}

@@ -15,7 +15,7 @@ import { spendWallet, getWallet } from "./wallet";
 import { notify } from "./notifications";
 import { writeAudit } from "./audit";
 import { computePlanPricing, intervalDays, type BillingInterval } from "./pricing";
-import { apiLimits } from "./limits";
+import { grantEntitlements } from "./limits";
 
 export type PurchaseResult =
   | {
@@ -217,7 +217,7 @@ export async function purchaseWithWallet(params: {
     .returning();
   apiKey = { id: key.id, raw: generated.raw, prefix: generated.prefix };
 
-  await apiLimits.grantEntitlements(params.userId, {
+  await grantEntitlements(params.userId, {
     apiId: resolvedApiId,
     planId: resolvedPlanId,
     requestQuota,

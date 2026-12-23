@@ -3,12 +3,12 @@ import { and, count, desc, eq, gte, ilike, lte, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { apiCatalog, apiUsageLogs, user } from "@/lib/schema";
-import { requireAdminApi, toCsv } from "@/lib/api";
+import { requireModuleApi, toCsv } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const auth = await requireAdminApi();
+  const auth = await requireModuleApi("usage");
   if (auth.response) return auth.response;
 
   const url = new URL(request.url);
@@ -106,7 +106,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const auth = await requireAdminApi();
+  const auth = await requireModuleApi("usage");
   if (auth.response) return auth.response;
 
   const body = await request.json().catch(() => ({}));

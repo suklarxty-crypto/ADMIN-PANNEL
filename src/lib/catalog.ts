@@ -2,6 +2,7 @@ import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "./db";
 import {
   apiCatalog,
+  apiCategories,
   planApiAccess,
   plans,
   type ApiCatalogItem,
@@ -149,19 +150,38 @@ export async function getPublicApi(slug: string): Promise<PublicApi | null> {
 }
 
 export async function listCatalogCategories() {
-  const rows = await db
-    .select({
-      category: apiCatalog.category,
-      count: sql<number>`count(*)::int`,
-    })
-    .from(apiCatalog)
-    .where(
-      and(inArray(apiCatalog.status, VISIBLE_STATUSES), eq(apiCatalog.visibility, "public")),
-    )
-    .groupBy(apiCatalog.category)
-    .orderBy(asc(apiCatalog.category));
+  const [rows, categories] = await Promise.all([
+    db
+      .select({
+        category: apiCatalog.category,
+        count: sql<number>`count(*)::int`,
+      })
+      .from(apiCatalog)
+      .where(
+        and(inArray(apiCatalog.status, VISIBLE_STATUSES), eq(apiCatalog.visibility, "public")),
+      )
+      .groupBy(apiCatalog.category)
+      .orderBy(asc(apiCatalog.category)),
+    db
+      .select()
+      .from(apiCategories)
+      .where(eq(apiCategories.status, "active"))
+      .orderBy(asc(apiCategories.sortOrder), asc(apiCategories.name)),
+  ]);
 
-  return rows;
+  const byName = new Map(rows.map((row) => [row.category.toLowerCase(), row]));
+  const merged = categories.map((category) => ({
+    category: category.name,
+    count: byName.get(category.name.toLowerCase())?.count ?? 0,
+  }));
+
+  for (const row of rows) {
+    if (!merged.some((entry) => entry.category.toLowerCase() === row.category.toLowerCase())) {
+      merged.push({ category: row.category, count: row.count });
+    }
+  }
+
+  return merged;
 }
 
 export type CatalogSummary = {

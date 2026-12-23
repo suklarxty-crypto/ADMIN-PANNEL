@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { requireAdminApi, serverError } from "@/lib/api";
+import { requireModuleApi, serverError } from "@/lib/api";
 import { getMaintenance, saveMaintenance } from "@/lib/settings";
 import { writeAudit } from "@/lib/audit";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const auth = await requireAdminApi();
+  const auth = await requireModuleApi("maintenance");
   if (auth.response) return auth.response;
   return NextResponse.json({ data: await getMaintenance() });
 }
@@ -23,7 +23,7 @@ const schema = z.object({
 });
 
 export async function PUT(request: Request) {
-  const auth = await requireAdminApi();
+  const auth = await requireModuleApi("maintenance");
   if (auth.response) return auth.response;
 
   try {

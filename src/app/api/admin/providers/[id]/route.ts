@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { apiProviders } from "@/lib/schema";
-import { requireAdminApi, serverError } from "@/lib/api";
+import { requireModuleApi, serverError } from "@/lib/api";
 import { writeAudit } from "@/lib/audit";
 import {
   listProviderCredentialHints,
@@ -27,7 +27,7 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const auth = await requireAdminApi();
+  const auth = await requireModuleApi("providers");
   if (auth.response) return auth.response;
 
   const { id } = await params;
@@ -45,7 +45,7 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const auth = await requireAdminApi();
+  const auth = await requireModuleApi("providers");
   if (auth.response) return auth.response;
 
   try {
@@ -87,7 +87,7 @@ export async function DELETE(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const auth = await requireAdminApi();
+  const auth = await requireModuleApi("providers");
   if (auth.response) return auth.response;
 
   const { id } = await params;
@@ -122,7 +122,7 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const auth = await requireAdminApi();
+  const auth = await requireModuleApi("providers");
   if (auth.response) return auth.response;
 
   try {
@@ -171,7 +171,7 @@ export async function PUT(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const auth = await requireAdminApi();
+  const auth = await requireModuleApi("providers");
   if (auth.response) return auth.response;
 
   const { id } = await params;

@@ -3,12 +3,12 @@ import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { auditLogs, user } from "@/lib/schema";
-import { requireAdminApi, toCsv } from "@/lib/api";
+import { requireModuleApi, toCsv } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const auth = await requireAdminApi();
+  const auth = await requireModuleApi("audit-logs");
   if (auth.response) return auth.response;
 
   const url = new URL(request.url);

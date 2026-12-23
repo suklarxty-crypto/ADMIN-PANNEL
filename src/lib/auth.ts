@@ -183,7 +183,7 @@ const auth = betterAuth({
      * per-identifier rate limits and the admin IP allowlist.
      */
     before: async (context) => {
-      const path = context.path;
+      const path = (context as { path?: string }).path;
       const headers = context.request?.headers;
 
       if (path === "/sign-up/email") {
@@ -240,7 +240,8 @@ const auth = betterAuth({
       }
     },
     after: async (context) => {
-      if (context.path !== "/sign-in/email") return;
+      const hookPath = (context as { path?: string }).path;
+      if (hookPath !== "/sign-in/email") return;
       const headers = context.request?.headers;
       const ip =
         headers?.get("x-forwarded-for")?.split(",")[0]?.trim() ??
@@ -255,7 +256,7 @@ const auth = betterAuth({
         ipAddress: ip,
         userAgent: headers?.get("user-agent") ?? null,
         severity: "info",
-        metadata: { path: context.path },
+        metadata: { path: hookPath },
       });
     },
   },
@@ -371,6 +372,6 @@ const auth = betterAuth({
   ],
 });
 
-export { checkIpAllowlist };
+export { auth, checkIpAllowlist };
 
 export type Session = typeof auth.$Infer.Session;

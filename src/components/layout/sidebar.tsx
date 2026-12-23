@@ -26,14 +26,18 @@ import {
   ListOrdered,
   Mail,
   Menu,
+  Network,
   Percent,
   Receipt,
   Settings,
   ShieldCheck,
   ShoppingCart,
   Sliders,
+  Tags,
   Terminal,
+  UserCog,
   Users,
+  Wallet,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -44,6 +48,7 @@ export type NavItem = {
   href: string;
   icon: LucideIcon;
   exact?: boolean;
+  module?: string;
 };
 
 export type NavGroup = {
@@ -55,51 +60,56 @@ export const ADMIN_NAV: NavGroup[] = [
   {
     label: "Overview",
     items: [
-      { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
-      { label: "Analytics", href: "/admin/analytics", icon: BarChart3 },
+      { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard, module: "dashboard" },
+      { label: "Analytics", href: "/admin/analytics", icon: BarChart3, module: "analytics" },
     ],
   },
   {
     label: "API Management",
     items: [
-      { label: "API Catalog", href: "/admin/apis", icon: Globe },
-      { label: "API Endpoints", href: "/admin/endpoints", icon: Terminal },
-      { label: "API Keys", href: "/admin/api-keys", icon: KeyRound },
-      { label: "Providers", href: "/admin/providers", icon: Building2 },
-      { label: "Provider Secrets", href: "/admin/provider-secrets", icon: ShieldCheck },
-      { label: "Documentation", href: "/admin/documentation", icon: BookOpen },
+      { label: "API Catalog", href: "/admin/apis", icon: Globe, module: "apis" },
+      { label: "Categories", href: "/admin/categories", icon: Tags, module: "categories" },
+      { label: "Pricing & Limits", href: "/admin/pricing", icon: Sliders, module: "pricing" },
+      { label: "API Endpoints", href: "/admin/endpoints", icon: Terminal, module: "apis" },
+      { label: "API Keys", href: "/admin/api-keys", icon: KeyRound, module: "api-keys" },
+      { label: "Providers", href: "/admin/providers", icon: Building2, module: "providers" },
+      { label: "Provider Secrets", href: "/admin/provider-secrets", icon: ShieldCheck, module: "providers" },
+      { label: "Documentation", href: "/admin/documentation", icon: BookOpen, module: "documentation" },
     ],
   },
   {
     label: "Commerce",
     items: [
-      { label: "Orders", href: "/admin/orders", icon: ShoppingCart },
-      { label: "Customers", href: "/admin/customers", icon: Users },
-      { label: "Subscriptions", href: "/admin/subscriptions", icon: Receipt },
-      { label: "Plans", href: "/admin/plans", icon: ListOrdered },
-      { label: "Coupons", href: "/admin/coupons", icon: Percent },
-      { label: "Payments", href: "/admin/payments", icon: CreditCard },
-      { label: "Credits", href: "/admin/credits", icon: Gauge },
+      { label: "Orders", href: "/admin/orders", icon: ShoppingCart, module: "orders" },
+      { label: "Customers", href: "/admin/customers", icon: Users, module: "customers" },
+      { label: "Subscriptions", href: "/admin/subscriptions", icon: Receipt, module: "subscriptions" },
+      { label: "Plans", href: "/admin/plans", icon: ListOrdered, module: "pricing" },
+      { label: "Coupons", href: "/admin/coupons", icon: Percent, module: "coupons" },
+      { label: "Payments", href: "/admin/payments", icon: CreditCard, module: "payments" },
+      { label: "Wallet Deposits", href: "/admin/deposits", icon: Wallet, module: "deposits" },
+      { label: "Credits", href: "/admin/credits", icon: Gauge, module: "credits" },
     ],
   },
   {
     label: "Monitoring",
     items: [
-      { label: "Request Logs", href: "/admin/logs", icon: Activity },
-      { label: "Error Logs", href: "/admin/error-logs", icon: AlertTriangle },
-      { label: "Usage Analytics", href: "/admin/usage", icon: BarChart3 },
-      { label: "Security Center", href: "/admin/security", icon: ShieldCheck },
-      { label: "Audit Logs", href: "/admin/audit-logs", icon: FileText },
+      { label: "Request Logs", href: "/admin/logs", icon: Activity, module: "usage" },
+      { label: "Error Logs", href: "/admin/error-logs", icon: AlertTriangle, module: "error-logs" },
+      { label: "Usage Analytics", href: "/admin/usage", icon: BarChart3, module: "usage" },
+      { label: "Security Center", href: "/admin/security", icon: ShieldCheck, module: "security" },
+      { label: "IP Allowlist", href: "/admin/ip-allowlist", icon: Network, module: "ip-allowlist" },
+      { label: "Audit Logs", href: "/admin/audit-logs", icon: FileText, module: "audit-logs" },
     ],
   },
   {
     label: "System",
     items: [
-      { label: "Firebase Storage", href: "/admin/storage", icon: Database },
-      { label: "Email Center", href: "/admin/emails", icon: Mail },
-      { label: "Notifications", href: "/admin/notifications", icon: Bell },
-      { label: "Maintenance", href: "/admin/maintenance", icon: Sliders },
-      { label: "Settings", href: "/admin/settings", icon: Settings },
+      { label: "Admin Accounts", href: "/admin/admins", icon: UserCog, module: "admins" },
+      { label: "Firebase Storage", href: "/admin/storage", icon: Database, module: "storage" },
+      { label: "Email Center", href: "/admin/emails", icon: Mail, module: "emails" },
+      { label: "Notifications", href: "/admin/notifications", icon: Bell, module: "notifications" },
+      { label: "Maintenance", href: "/admin/maintenance", icon: Sliders, module: "maintenance" },
+      { label: "Settings", href: "/admin/settings", icon: Settings, module: "settings" },
     ],
   },
 ];
@@ -111,6 +121,7 @@ export const CUSTOMER_NAV: NavGroup[] = [
       { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, exact: true },
       { label: "My APIs", href: "/dashboard/apis", icon: Globe },
       { label: "Marketplace", href: "/dashboard/marketplace", icon: ShoppingCart },
+      { label: "Wallet", href: "/dashboard/wallet", icon: Wallet },
       { label: "API Keys", href: "/dashboard/api-keys", icon: KeyRound },
     ],
   },

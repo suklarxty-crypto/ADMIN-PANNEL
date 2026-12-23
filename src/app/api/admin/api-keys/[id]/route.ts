@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { customerApiKeys } from "@/lib/schema";
-import { requireAdminApi, serverError } from "@/lib/api";
+import { requireModuleApi, serverError } from "@/lib/api";
 import { generateApiKey } from "@/lib/api-keys";
 import { writeAudit } from "@/lib/audit";
 
@@ -22,7 +22,7 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const auth = await requireAdminApi();
+  const auth = await requireModuleApi("api-keys");
   if (auth.response) return auth.response;
 
   try {
@@ -84,7 +84,7 @@ export async function DELETE(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const auth = await requireAdminApi();
+  const auth = await requireModuleApi("api-keys");
   if (auth.response) return auth.response;
 
   const { id } = await params;
