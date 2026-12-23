@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { requireModule } from "@/lib/session";
 import { PageHeader } from "@/components/shared";
 import { StoragePanel } from "@/components/admin/storage-panel";
 
 export const metadata: Metadata = { title: "Firebase storage" };
 
-export default function Page() {
+export default async function Page() {
+  await requireModule("storage");
   return (
     <div>
       <PageHeader

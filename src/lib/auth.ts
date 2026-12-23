@@ -241,7 +241,7 @@ const auth = betterAuth({
     },
     after: async (context) => {
       const hookPath = (context as { path?: string }).path;
-      if (hookPath !== "/sign-in/email") return;
+      if (hookPath !== "/sign-in/email") return {};
       const headers = context.request?.headers;
       const ip =
         headers?.get("x-forwarded-for")?.split(",")[0]?.trim() ??
@@ -258,6 +258,7 @@ const auth = betterAuth({
         severity: "info",
         metadata: { path: hookPath },
       });
+      return {};
     },
   },
   databaseHooks: {

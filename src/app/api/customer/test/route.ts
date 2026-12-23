@@ -18,6 +18,9 @@ import {
   sanitizeSample,
 } from "@/lib/response-schema";
 import { recordObservedResponse } from "@/lib/observed-responses";
+import { SCRAPER_SLUG } from "@/lib/scraper-service";
+import { ScrapeError } from "@/lib/scraper";
+import { scrapePage } from "@/lib/scrape-extract";
 
 export const dynamic = "force-dynamic";
 
@@ -152,12 +155,41 @@ export async function POST(request: Request) {
 
     const startedAt = Date.now();
     try {
-      const result = await callProvider({
-        api,
-        method: api.httpMethod,
-        query: params,
-        providerId: api.providerId,
-      });
+      // The Web Scraper is served by its own SSRF-protected pipeline rather
+      // than a provider, so the tester must use the same path as the live
+      // gateway instead of `callProvider`.
+      const result =
+        api.slug === SCRAPER_SLUG
+          ? await (async () => {
+              const target = params.url ?? params.target;
+              if (!target) {
+                throw new GatewayError(
+                  "invalid_request",
+                  "The url parameter is required.",
+                  400,
+                );
+              }
+              const page = await scrapePage(target, {
+                timeoutMs: params.timeout
+                  ? Math.min(Number(params.timeout), 30_000)
+                  : undefined,
+                maxBytes: params.max_bytes
+                  ? Math.min(Number(params.max_bytes), 5_000_000)
+                  : undefined,
+              });
+              return {
+                body: page,
+                contentType: "application/json",
+                status: page.status,
+                durationMs: page.durationMs,
+              };
+            })()
+          : await callProvider({
+              api,
+              method: api.httpMethod,
+              query: params,
+              providerId: api.providerId,
+            });
 
       const balance = await chargeForRequest(
         ctx,
@@ -212,7 +244,11 @@ export async function POST(request: Request) {
         },
       });
     } catch (error) {
-      const failed = error instanceof GatewayError ? error : null;
+      const normalized =
+        error instanceof ScrapeError
+          ? new GatewayError("provider_error", error.message, error.status)
+          : error;
+      const failed = normalized instanceof GatewayError ? normalized : null;
       await recordUsage({
         ctx,
         api,
@@ -266,7 +302,7 @@ export async function POST(request: Request) {
         );
       }
 
-      throw error;
+      throw normalized;
     }
   } catch (error) {
     if (error instanceof GatewayError) {

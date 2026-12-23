@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getSessionInfo } from "@/lib/session";
-import { Sidebar, ADMIN_NAV } from "@/components/layout/sidebar";
+import { Sidebar } from "@/components/layout/sidebar";
+import { ADMIN_NAV } from "@/components/layout/nav-config";
 import { Topbar } from "@/components/layout/topbar";
 import { db } from "@/lib/db";
 import { and, eq, sql } from "drizzle-orm";

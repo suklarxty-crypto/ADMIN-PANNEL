@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { requireModule } from "@/lib/session";
 import { PageHeader } from "@/components/shared";
 import { ApiKeysPanel } from "@/components/admin/api-keys-panel";
 
 export const metadata: Metadata = { title: "API keys" };
 
-export default function Page() {
+export default async function Page() {
+  await requireModule("api-keys");
   return (
     <div>
       <PageHeader

@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { requireModule } from "@/lib/session";
 import { PageHeader } from "@/components/shared";
 import { CreditsPanel } from "@/components/admin/credits-panel";
 
 export const metadata: Metadata = { title: "Credits" };
 
-export default function Page() {
+export default async function Page() {
+  await requireModule("credits");
   return (
     <div>
       <PageHeader

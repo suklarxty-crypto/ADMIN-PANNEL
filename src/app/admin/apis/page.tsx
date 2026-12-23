@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { requireModule } from "@/lib/session";
 import { PageHeader } from "@/components/shared";
 import { ApiCatalogManager } from "@/components/admin/api-catalog-manager";
 
 export const metadata: Metadata = { title: "API catalog" };
 
-export default function AdminApisPage() {
+export default async function AdminApisPage() {
+  await requireModule("apis");
   return (
     <div>
       <PageHeader

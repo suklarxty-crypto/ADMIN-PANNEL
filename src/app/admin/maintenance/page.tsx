@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { requireModule } from "@/lib/session";
 import { PageHeader } from "@/components/shared";
 import { MaintenancePanel } from "@/components/admin/maintenance-panel";
 
 export const metadata: Metadata = { title: "Maintenance" };
 
-export default function Page() {
+export default async function Page() {
+  await requireModule("maintenance");
   return (
     <div>
       <PageHeader

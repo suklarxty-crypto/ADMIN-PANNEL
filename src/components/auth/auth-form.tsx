@@ -4,11 +4,10 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { AlertTriangle, CheckCircle2, Eye, EyeOff, Lock, Mail, User } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Eye, EyeOff, Lock, Mail, ShieldCheck, User } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
 
 type Mode = "login" | "register" | "forgot-password" | "verify-email";
 
@@ -49,11 +48,41 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [success, setSuccess] = React.useState<string | null>(null);
+  const [twoFactorRequired, setTwoFactorRequired] = React.useState(false);
+  const [twoFactorCode, setTwoFactorCode] = React.useState("");
+  const [trustDevice, setTrustDevice] = React.useState(false);
+  const twoFactorStep = mode === "login" && twoFactorRequired;
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     setError(null);
     setSuccess(null);
+
+    if (mode === "login" && twoFactorRequired) {
+      const code = twoFactorCode.trim();
+      if (!/^\d{6}$/.test(code)) {
+        setError("Enter the 6-digit code from your authenticator app.");
+        return;
+      }
+      setLoading(true);
+      try {
+        const result = await authClient.twoFactor.verifyTotp({
+          code,
+          trustDevice,
+        });
+        if (result.error) {
+          setError(result.error.message ?? "That code was not accepted.");
+          return;
+        }
+        router.push("/dashboard");
+        router.refresh();
+      } catch {
+        setError("Something went wrong. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
 
     if (mode !== "login" && mode !== "register" && !email.trim()) {
       setError("Enter the email address on your account.");
@@ -74,6 +103,14 @@ export function AuthForm({ mode }: { mode: Mode }) {
         });
         if (result.error) {
           setError(result.error.message ?? "Sign in failed.");
+          return;
+        }
+        // The server keeps the sign-in pending and asks for a second factor.
+        const data = result.data as { twoFactorRedirect?: boolean } | null;
+        if (data?.twoFactorRedirect) {
+          setTwoFactorRequired(true);
+          setTwoFactorCode("");
+          setError(null);
           return;
         }
         router.push("/dashboard");
@@ -145,82 +182,126 @@ export function AuthForm({ mode }: { mode: Mode }) {
         </Link>
       </div>
 
-      <h1 className="text-xl font-semibold tracking-tight">{copy.title}</h1>
-      <p className="mt-1.5 text-sm text-[var(--color-muted)]">{copy.subtitle}</p>
+      <h1 className="text-xl font-semibold tracking-tight">
+        {mode === "login" && twoFactorRequired
+          ? "Two-factor verification"
+          : copy.title}
+      </h1>
+      <p className="mt-1.5 text-sm text-[var(--color-muted)]">
+        {mode === "login" && twoFactorRequired
+          ? "Enter the 6-digit code from your authenticator app."
+          : copy.subtitle}
+      </p>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-        {mode === "register" ? (
-          <div>
-            <Label htmlFor="auth-name">Full name</Label>
-            <div className="relative">
-              <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-subtle)]" />
-              <Input
-                id="auth-name"
-                autoComplete="name"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                placeholder="Ada Lovelace"
-                className="pl-9"
-              />
+        {twoFactorStep ? (
+          <>
+            <div>
+              <Label htmlFor="auth-2fa">Authentication code</Label>
+              <div className="relative">
+                <ShieldCheck className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-subtle)]" />
+                <Input
+                  id="auth-2fa"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="[0-9]{6}"
+                  maxLength={6}
+                  value={twoFactorCode}
+                  onChange={(event) =>
+                    setTwoFactorCode(event.target.value.replace(/\D/g, ""))
+                  }
+                  placeholder="000000"
+                  className="pl-9 tracking-[0.4em]"
+                  required
+                />
+              </div>
             </div>
-          </div>
-        ) : null}
-
-        <div>
-          <Label htmlFor="auth-email">Email address</Label>
-          <div className="relative">
-            <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-subtle)]" />
-            <Input
-              id="auth-email"
-              type="email"
-              inputMode="email"
-              autoComplete="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="you@company.com"
-              className="pl-9"
-              required
-            />
-          </div>
-        </div>
-
-        {mode === "login" || mode === "register" ? (
-          <div>
-            <Label htmlFor="auth-password">Password</Label>
-            <div className="relative">
-              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-subtle)]" />
-              <Input
-                id="auth-password"
-                type={showPassword ? "text" : "password"}
-                autoComplete={
-                  mode === "login" ? "current-password" : "new-password"
-                }
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                placeholder="••••••••••"
-                className="pl-9 pr-10"
-                required
+            <label className="flex items-center gap-2 text-xs text-[var(--color-muted)]">
+              <input
+                type="checkbox"
+                checked={trustDevice}
+                onChange={(event) => setTrustDevice(event.target.checked)}
+                className="h-3.5 w-3.5 rounded border-[var(--color-border-strong)]"
               />
-              <button
-                type="button"
-                onClick={() => setShowPassword((value) => !value)}
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1.5 text-[var(--color-subtle)] hover:text-[var(--color-foreground)]"
-              >
-                {showPassword ? (
-                  <EyeOff className="h-4 w-4" />
-                ) : (
-                  <Eye className="h-4 w-4" />
-                )}
-              </button>
-            </div>
+              Trust this device for 30 days
+            </label>
+          </>
+        ) : (
+          <>
             {mode === "register" ? (
-              <p className="mt-1 text-xs text-[var(--color-subtle)]">
-                Use at least 10 characters. A password manager is recommended.
-              </p>
+              <div>
+                <Label htmlFor="auth-name">Full name</Label>
+                <div className="relative">
+                  <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-subtle)]" />
+                  <Input
+                    id="auth-name"
+                    autoComplete="name"
+                    value={name}
+                    onChange={(event) => setName(event.target.value)}
+                    placeholder="Ada Lovelace"
+                    className="pl-9"
+                  />
+                </div>
+              </div>
             ) : null}
-          </div>
-        ) : null}
+
+            <div>
+              <Label htmlFor="auth-email">Email address</Label>
+              <div className="relative">
+                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-subtle)]" />
+                <Input
+                  id="auth-email"
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder="you@company.com"
+                  className="pl-9"
+                  required
+                />
+              </div>
+            </div>
+
+            {mode === "login" || mode === "register" ? (
+              <div>
+                <Label htmlFor="auth-password">Password</Label>
+                <div className="relative">
+                  <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-subtle)]" />
+                  <Input
+                    id="auth-password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete={
+                      mode === "login" ? "current-password" : "new-password"
+                    }
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    placeholder="••••••••••"
+                    className="pl-9 pr-10"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((value) => !value)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1.5 text-[var(--color-subtle)] hover:text-[var(--color-foreground)]"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+                {mode === "register" ? (
+                  <p className="mt-1 text-xs text-[var(--color-subtle)]">
+                    Use at least 10 characters. A password manager is recommended.
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+          </>
+        )}
 
         {error ? (
           <p
@@ -242,9 +323,29 @@ export function AuthForm({ mode }: { mode: Mode }) {
           </p>
         ) : null}
 
-        <Button type="submit" className="w-full" disabled={loading}>
-          {loading ? "Working…" : copy.submit}
-        </Button>
+        {twoFactorStep ? (
+          <>
+            <Button type="submit" className="w-full" disabled={loading}>
+              {loading ? "Verifying…" : "Verify and sign in"}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              className="w-full"
+              onClick={() => {
+                setTwoFactorRequired(false);
+                setTwoFactorCode("");
+                setError(null);
+              }}
+            >
+              Use a different account
+            </Button>
+          </>
+        ) : (
+          <Button type="submit" className="w-full" disabled={loading}>
+            {loading ? "Working…" : copy.submit}
+          </Button>
+        )}
       </form>
 
       <div className="mt-6 space-y-2 text-xs text-[var(--color-muted)]">

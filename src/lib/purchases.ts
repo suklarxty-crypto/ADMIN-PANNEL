@@ -57,7 +57,7 @@ export async function purchaseWithWallet(params: {
   let productName = "";
   let resolvedApiId: string | null = null;
   let resolvedPlanId: string | null = null;
-  let interval: BillingInterval = params.billingInterval ?? "monthly";
+  const interval: BillingInterval = params.billingInterval ?? "monthly";
 
   if (params.planId) {
     const plan = await db.query.plans.findFirst({
@@ -96,6 +96,17 @@ export async function purchaseWithWallet(params: {
   }
 
   if (amount < 0) amount = 0;
+
+  // The wallet is denominated in INR paise only. Plans priced in another
+  // currency cannot be paid from it without an FX conversion, so refuse
+  // rather than silently treating foreign minor units as paise.
+  if (currency !== "INR") {
+    return {
+      ok: false,
+      reason: "Wallet payment is only available for INR-priced items.",
+      status: 409,
+    };
+  }
 
   if (wallet.balance < amount) {
     return {
@@ -150,7 +161,6 @@ export async function purchaseWithWallet(params: {
     })
     .returning();
 
-  let apiKey: { id: string; raw: string; prefix: string } | undefined;
   let subscriptionId: string | undefined;
 
   if (resolvedPlanId) {
@@ -215,7 +225,7 @@ export async function purchaseWithWallet(params: {
       monthlyQuota: requestQuota || null,
     })
     .returning();
-  apiKey = { id: key.id, raw: generated.raw, prefix: generated.prefix };
+  const apiKey = { id: key.id, raw: generated.raw, prefix: generated.prefix };
 
   await grantEntitlements(params.userId, {
     apiId: resolvedApiId,

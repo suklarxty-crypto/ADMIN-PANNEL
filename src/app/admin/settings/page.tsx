@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { requireModule } from "@/lib/session";
 import { PageHeader } from "@/components/shared";
 import { SettingsPanel } from "@/components/admin/settings-panel";
 
 export const metadata: Metadata = { title: "Settings" };
 
-export default function Page() {
+export default async function Page() {
+  await requireModule("settings");
   return (
     <div>
       <PageHeader

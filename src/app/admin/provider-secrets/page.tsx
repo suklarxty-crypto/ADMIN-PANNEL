@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { requireModule } from "@/lib/session";
 import { PageHeader } from "@/components/shared";
 import { ProviderSecretsPanel } from "@/components/admin/provider-secrets-panel";
 
 export const metadata: Metadata = { title: "Provider secrets" };
 
-export default function Page() {
+export default async function Page() {
+  await requireModule("providers");
   return (
     <div>
       <PageHeader

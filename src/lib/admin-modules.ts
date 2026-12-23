@@ -4,6 +4,7 @@ import {
   adminModules,
   adminRoleModules,
   adminUserModules,
+  user,
 } from "./schema";
 
 /**
@@ -115,11 +116,32 @@ export async function syncAdminModules() {
   }
 }
 
+/**
+ * Guarantees the module catalogue exists before it is read or written.
+ *
+ * The catalogue is referenced by foreign keys from the role and per-admin
+ * grant tables, so it has to be present before a grant can be inserted. The
+ * sync runs at most once per server process.
+ */
+let syncPromise: Promise<void> | null = null;
+
+export function ensureAdminModules(): Promise<void> {
+  if (!syncPromise) {
+    syncPromise = syncAdminModules().catch((error) => {
+      // Allow a later request to retry instead of caching the failure.
+      syncPromise = null;
+      throw error;
+    });
+  }
+  return syncPromise;
+}
+
 /** Modules granted to a role by default, plus per-admin overrides. */
 export async function modulesForAdmin(
   userId: string,
   role: string,
 ): Promise<string[]> {
+  await ensureAdminModules();
   const [roleGrants, userGrants] = await Promise.all([
     db
       .select({ moduleKey: adminRoleModules.moduleKey })
@@ -142,6 +164,7 @@ export function isOwnerRole(role: string | null) {
 
 /** Owner-only modules are never granted through the role table. */
 export async function ownerOnlyModules() {
+  await ensureAdminModules();
   const rows = await db
     .select()
     .from(adminModules)
@@ -151,6 +174,7 @@ export async function ownerOnlyModules() {
 
 /** Grants a module to a single admin. */
 export async function grantModuleToAdmin(userId: string, moduleKey: string) {
+  await ensureAdminModules();
   await db
     .insert(adminUserModules)
     .values({ id: crypto.randomUUID(), userId, moduleKey })
@@ -158,6 +182,7 @@ export async function grantModuleToAdmin(userId: string, moduleKey: string) {
 }
 
 export async function revokeModuleFromAdmin(userId: string, moduleKey: string) {
+  await ensureAdminModules();
   await db
     .delete(adminUserModules)
     .where(
@@ -174,6 +199,7 @@ export async function setRoleModule(
   moduleKey: string,
   granted: boolean,
 ) {
+  await ensureAdminModules();
   if (granted) {
     await db
       .insert(adminRoleModules)
@@ -192,11 +218,13 @@ export async function setRoleModule(
 }
 
 export async function listModuleDefinitions() {
+  await ensureAdminModules();
   return db.select().from(adminModules).orderBy(adminModules.sortOrder);
 }
 
 /** Role grants per module, for the admin permission matrix. */
 export async function roleModuleMap() {
+  await ensureAdminModules();
   const rows = await db.select().from(adminRoleModules);
   const map: Record<string, string[]> = {};
   for (const row of rows) {
@@ -207,6 +235,7 @@ export async function roleModuleMap() {
 }
 
 export async function adminUserIdsWithModule(moduleKey: string) {
+  await ensureAdminModules();
   const rows = await db
     .select({ userId: adminUserModules.userId })
     .from(adminUserModules)
@@ -215,7 +244,15 @@ export async function adminUserIdsWithModule(moduleKey: string) {
 }
 
 export async function adminsWithModule(moduleKey: string) {
+  await ensureAdminModules();
   const ids = await adminUserIdsWithModule(moduleKey);
   if (ids.length === 0) return [];
-  return db.select().from(adminModules).where(inArray(adminModules.key, [moduleKey]));
+  return db
+    .select({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+    })
+    .from(user)
+    .where(inArray(user.id, ids));
 }

@@ -4,147 +4,10 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  Activity,
-  AlertTriangle,
-  BarChart3,
-  Bell,
-  BookOpen,
-  Building2,
-  ChevronLeft,
-  ChevronRight,
-  CreditCard,
-  Database,
-  FileText,
-  Gauge,
-  Globe,
-  HardDrive,
-  KeyRound,
-  LayoutDashboard,
-  LifeBuoy,
-  LifeBuoyIcon,
-  ListOrdered,
-  Mail,
-  Menu,
-  Network,
-  Percent,
-  Receipt,
-  Settings,
-  ShieldCheck,
-  ShoppingCart,
-  Sliders,
-  Tags,
-  Terminal,
-  UserCog,
-  Users,
-  Wallet,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, HardDrive, LifeBuoyIcon, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-export type NavItem = {
-  label: string;
-  href: string;
-  icon: LucideIcon;
-  exact?: boolean;
-  module?: string;
-};
-
-export type NavGroup = {
-  label: string;
-  items: NavItem[];
-};
-
-export const ADMIN_NAV: NavGroup[] = [
-  {
-    label: "Overview",
-    items: [
-      { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard, module: "dashboard" },
-      { label: "Analytics", href: "/admin/analytics", icon: BarChart3, module: "analytics" },
-    ],
-  },
-  {
-    label: "API Management",
-    items: [
-      { label: "API Catalog", href: "/admin/apis", icon: Globe, module: "apis" },
-      { label: "Categories", href: "/admin/categories", icon: Tags, module: "categories" },
-      { label: "Pricing & Limits", href: "/admin/pricing", icon: Sliders, module: "pricing" },
-      { label: "API Endpoints", href: "/admin/endpoints", icon: Terminal, module: "apis" },
-      { label: "API Keys", href: "/admin/api-keys", icon: KeyRound, module: "api-keys" },
-      { label: "Providers", href: "/admin/providers", icon: Building2, module: "providers" },
-      { label: "Provider Secrets", href: "/admin/provider-secrets", icon: ShieldCheck, module: "providers" },
-      { label: "Documentation", href: "/admin/documentation", icon: BookOpen, module: "documentation" },
-    ],
-  },
-  {
-    label: "Commerce",
-    items: [
-      { label: "Orders", href: "/admin/orders", icon: ShoppingCart, module: "orders" },
-      { label: "Customers", href: "/admin/customers", icon: Users, module: "customers" },
-      { label: "Subscriptions", href: "/admin/subscriptions", icon: Receipt, module: "subscriptions" },
-      { label: "Plans", href: "/admin/plans", icon: ListOrdered, module: "pricing" },
-      { label: "Coupons", href: "/admin/coupons", icon: Percent, module: "coupons" },
-      { label: "Payments", href: "/admin/payments", icon: CreditCard, module: "payments" },
-      { label: "Wallet Deposits", href: "/admin/deposits", icon: Wallet, module: "deposits" },
-      { label: "Credits", href: "/admin/credits", icon: Gauge, module: "credits" },
-    ],
-  },
-  {
-    label: "Monitoring",
-    items: [
-      { label: "Request Logs", href: "/admin/logs", icon: Activity, module: "usage" },
-      { label: "Error Logs", href: "/admin/error-logs", icon: AlertTriangle, module: "error-logs" },
-      { label: "Usage Analytics", href: "/admin/usage", icon: BarChart3, module: "usage" },
-      { label: "Security Center", href: "/admin/security", icon: ShieldCheck, module: "security" },
-      { label: "IP Allowlist", href: "/admin/ip-allowlist", icon: Network, module: "ip-allowlist" },
-      { label: "Audit Logs", href: "/admin/audit-logs", icon: FileText, module: "audit-logs" },
-    ],
-  },
-  {
-    label: "System",
-    items: [
-      { label: "Admin Accounts", href: "/admin/admins", icon: UserCog, module: "admins" },
-      { label: "Firebase Storage", href: "/admin/storage", icon: Database, module: "storage" },
-      { label: "Email Center", href: "/admin/emails", icon: Mail, module: "emails" },
-      { label: "Notifications", href: "/admin/notifications", icon: Bell, module: "notifications" },
-      { label: "Maintenance", href: "/admin/maintenance", icon: Sliders, module: "maintenance" },
-      { label: "Settings", href: "/admin/settings", icon: Settings, module: "settings" },
-    ],
-  },
-];
-
-export const CUSTOMER_NAV: NavGroup[] = [
-  {
-    label: "Overview",
-    items: [
-      { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, exact: true },
-      { label: "My APIs", href: "/dashboard/apis", icon: Globe },
-      { label: "Marketplace", href: "/dashboard/marketplace", icon: ShoppingCart },
-      { label: "Wallet", href: "/dashboard/wallet", icon: Wallet },
-      { label: "API Keys", href: "/dashboard/api-keys", icon: KeyRound },
-    ],
-  },
-  {
-    label: "Account",
-    items: [
-      { label: "Usage", href: "/dashboard/usage", icon: Activity },
-      { label: "Credits", href: "/dashboard/credits", icon: Gauge },
-      { label: "Orders", href: "/dashboard/orders", icon: ShoppingCart },
-      { label: "Subscriptions", href: "/dashboard/subscriptions", icon: Receipt },
-      { label: "Notifications", href: "/dashboard/notifications", icon: Bell },
-    ],
-  },
-  {
-    label: "Resources",
-    items: [
-      { label: "Documentation", href: "/dashboard/documentation", icon: BookOpen },
-      { label: "Support", href: "/dashboard/support", icon: LifeBuoy },
-      { label: "Profile", href: "/dashboard/profile", icon: Users },
-      { label: "Security", href: "/dashboard/security", icon: ShieldCheck },
-    ],
-  },
-];
+import type { NavGroup, NavItem } from "./nav-config";
+import { navIcon } from "./nav-icons";
 
 export function Sidebar({
   groups,
@@ -200,7 +63,7 @@ export function Sidebar({
             <ul className="space-y-0.5">
               {group.items.map((item) => {
                 const active = isActive(item);
-                const Icon = item.icon;
+                const Icon = navIcon(item.icon);
                 return (
                   <li key={item.href}>
                     <Link

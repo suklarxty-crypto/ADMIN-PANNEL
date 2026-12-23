@@ -49,7 +49,7 @@ export async function GET(
     }
     const [contents] = await getBucket().file(deposit.screenshotPath).download();
     const [metadata] = await getBucket().file(deposit.screenshotPath).getMetadata();
-    return new NextResponse(contents, {
+    return new NextResponse(new Uint8Array(contents), {
       headers: {
         "Content-Type": metadata.contentType ?? "application/octet-stream",
         "Cache-Control": "private, no-store",

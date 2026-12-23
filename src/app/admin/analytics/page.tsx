@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requireModule } from "@/lib/session";
 import { PageHeader, StatCard, ChartCard } from "@/components/shared";
 import { getDashboardStats } from "@/lib/stats";
 import {
@@ -15,6 +16,7 @@ export const metadata: Metadata = { title: "Analytics" };
 export const dynamic = "force-dynamic";
 
 export default async function AnalyticsPage() {
+  await requireModule("analytics");
   const stats = await getDashboardStats(90);
   const { metrics, charts } = stats;
 
