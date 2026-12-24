@@ -80,6 +80,9 @@ const MAX_FIELDS = 400;
 export function inferSchema(payload: unknown): ResponseSchema {
   const fields: ResponseField[] = [];
   const seen = new Set<string>();
+  // Field samples share one budget so a large payload cannot multiply the
+  // stored schema size by the number of fields.
+  const fieldBudget = { bytes: MAX_SAMPLE_BYTES };
 
   const walk = (value: unknown, path: string, depth: number) => {
     if (fields.length >= MAX_FIELDS) return;
@@ -90,6 +93,7 @@ export function inferSchema(payload: unknown): ResponseSchema {
     if (type === "object") {
       const record = value as Record<string, unknown>;
       for (const key of Object.keys(record)) {
+        if (fields.length >= MAX_FIELDS) return;
         const childPath = path ? `${path}.${key}` : key;
         if (!seen.has(childPath)) {
           seen.add(childPath);
@@ -99,7 +103,7 @@ export function inferSchema(payload: unknown): ResponseSchema {
             type: childType,
             nullable: record[key] === null,
             description: null,
-            sample: redactValue(record[key], key),
+            sample: redactValue(record[key], key, 0, fieldBudget),
           });
         }
         walk(record[key], childPath, depth + 1);
@@ -171,25 +175,39 @@ export function redactValue(
   if (budget.bytes <= 0) return "[truncated]";
 
   if (typeof value === "string") {
-    if (EMAIL_PATTERN.test(value)) return "[email redacted]";
+    if (EMAIL_PATTERN.test(value)) {
+      budget.bytes -= 18;
+      return "[email redacted]";
+    }
     if (PHONE_PATTERN.test(value) && value.replace(/\D/g, "").length >= 10) {
+      budget.bytes -= 18;
       return "[phone redacted]";
     }
     const text = redactText(value).slice(0, MAX_SAMPLE_STRING);
-    budget.bytes -= text.length;
+    budget.bytes -= text.length + 2;
     return text;
   }
 
+  if (typeof value === "number" || typeof value === "boolean") {
+    budget.bytes -= 12;
+    return value;
+  }
+
   if (Array.isArray(value)) {
+    budget.bytes -= 2;
     return value
       .slice(0, MAX_SAMPLE_ARRAY)
-      .map((item) => redactValue(item, undefined, depth + 1, budget));
+      .map((item) => {
+        budget.bytes -= 1;
+        return redactValue(item, undefined, depth + 1, budget);
+      });
   }
 
   if (value && typeof value === "object") {
     if (depth >= MAX_SAMPLE_DEPTH) return "[truncated]";
     const out: Record<string, unknown> = {};
     let count = 0;
+    budget.bytes -= 2;
     for (const [childKey, childValue] of Object.entries(
       value as Record<string, unknown>,
     )) {
@@ -198,12 +216,14 @@ export function redactValue(
         out["[truncated]"] = true;
         break;
       }
+      budget.bytes -= childKey.length + 8;
       count += 1;
       out[childKey] = redactValue(childValue, childKey, depth + 1, budget);
     }
     return out;
   }
 
+  budget.bytes -= 4;
   return value;
 }
 

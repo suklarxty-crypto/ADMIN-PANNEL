@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, inArray, lt, sql } from "drizzle-orm";
+import { and, desc, eq, gt, gte, inArray, lt, sql } from "drizzle-orm";
 import crypto from "node:crypto";
 import { db } from "./db";
 import {
@@ -120,11 +120,13 @@ async function loadAllowedApiIdsForKey(
     .where(eq(apiKeyApiAccess.apiKeyId, keyId));
   if (explicit.length > 0) return new Set(explicit.map((r) => r.apiId));
 
+  const allowed = new Set<string>();
+
   const granted = await db
     .select({ apiId: customerApiAccess.apiId })
     .from(customerApiAccess)
     .where(eq(customerApiAccess.userId, customerId));
-  if (granted.length > 0) return new Set(granted.map((r) => r.apiId));
+  for (const row of granted) allowed.add(row.apiId);
 
   const subs = await db
     .select({ planId: subscriptions.planId })
@@ -133,17 +135,21 @@ async function loadAllowedApiIdsForKey(
       and(
         eq(subscriptions.userId, customerId),
         eq(subscriptions.status, "active"),
+        gt(subscriptions.currentPeriodEnd, new Date()),
       ),
     );
 
   const planIds = subs.map((s) => s.planId);
-  if (planIds.length === 0) return null;
+  if (planIds.length > 0) {
+    const planAccess = await db
+      .select({ apiId: planApiAccess.apiId })
+      .from(planApiAccess)
+      .where(inArray(planApiAccess.planId, planIds));
+    for (const row of planAccess) allowed.add(row.apiId);
+  }
 
-  const planAccess = await db
-    .select({ apiId: planApiAccess.apiId })
-    .from(planApiAccess)
-    .where(inArray(planApiAccess.planId, planIds));
-  return new Set(planAccess.map((r) => r.apiId));
+  if (allowed.size === 0) return null;
+  return allowed;
 }
 
 export async function authenticateApiKey(

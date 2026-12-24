@@ -73,9 +73,7 @@ export async function resolveCustomerApis(
 
   const activePlans = subs.filter(
     (sub) =>
-      sub.status === "active" &&
-      sub.currentPeriodEnd.getTime() > Date.now() &&
-      !sub.currentPeriodEnd.getTime(),
+      sub.status === "active" && sub.currentPeriodEnd.getTime() > Date.now(),
   );
 
   if (activePlans.length > 0) {
