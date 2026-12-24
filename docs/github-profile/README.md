@@ -8,8 +8,8 @@ Founder of **ANSH AFT API PANNEL** and **ANSH AFT Mail**.
   <a href="https://github.com/anshaftofficial">
     <img src="https://img.shields.io/badge/GitHub-anshaftofficial-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" />
   </a>
-  <a href="https://anshaftofficial.github.io/">
-    <img src="https://img.shields.io/badge/Website-Ansh%20Aft-0EA5E9?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Website" />
+  <a href="https://anshaft.vercel.app/">
+    <img src="https://img.shields.io/badge/Website-ANSH%20AFT%20API%20PANNEL-0EA5E9?style=for-the-badge&logo=googlechrome&logoColor=white" alt="ANSH AFT API PANNEL" />
   </a>
   <a href="https://ansh-aft-mail.netlify.app/">
     <img src="https://img.shields.io/badge/Project-ANSH%20AFT%20Mail-00C853?style=for-the-badge&logo=maildotru&logoColor=white" alt="ANSH AFT Mail" />
@@ -57,6 +57,8 @@ An API gateway and marketplace built around one authenticated endpoint. It handl
 API keys, subscriptions, credits, rate limits, request logging and provider
 credentials on the server.
 
+- Website: [anshaft.vercel.app](https://anshaft.vercel.app/)
+
 ### ANSH AFT Mail
 
 A mail project founded by Ansh Aft.
@@ -82,9 +84,8 @@ A mail project founded by Ansh Aft.
 ## Contact
 
 - GitHub: [@anshaftofficial](https://github.com/anshaftofficial)
-- Website: [anshaftofficial.github.io](https://anshaftofficial.github.io/)
+- Website: [anshaft.vercel.app](https://anshaft.vercel.app/)
 - Project: [ANSH AFT Mail](https://ansh-aft-mail.netlify.app/)
 
-> This README is the prepared profile source. Rename the GitHub repository to
-> `anshaftofficial` (same as the username) for GitHub to display it on the profile.
-> Replace the website link if the final official domain is different.
+> This README is the prepared profile source for the `anshaftofficial` repository.
+> Paste it into that repository so GitHub displays it on the profile.

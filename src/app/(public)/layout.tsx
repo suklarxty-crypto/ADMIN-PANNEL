@@ -4,6 +4,8 @@ import {
   FOUNDER_ALTERNATE_NAMES,
   FOUNDER_NAME,
   GITHUB_PROFILE,
+  MAIL_PROJECT,
+  MAIL_PROJECT_NAME,
   PLATFORM_ALTERNATE_NAMES,
   PLATFORM_NAME,
   PLATFORM_TAGLINE,
@@ -61,6 +63,14 @@ export default async function PublicLayout({
           "OSINT",
           "API Security",
         ],
+      },
+      {
+        "@type": "Organization",
+        "@id": `${MAIL_PROJECT}#organization`,
+        name: MAIL_PROJECT_NAME,
+        url: MAIL_PROJECT,
+        founder: { "@id": `${base}/#founder` },
+        sameAs: [GITHUB_PROFILE],
       },
       {
         "@type": "WebSite",

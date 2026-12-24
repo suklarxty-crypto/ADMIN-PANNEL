@@ -39,7 +39,6 @@ export const metadata: Metadata = {
     "API keys",
     "API subscriptions",
     "developer APIs",
-    "India API platform",
   ],
   authors: [{ name: FOUNDER_NAME, url: GITHUB_PROFILE }],
   creator: FOUNDER_NAME,

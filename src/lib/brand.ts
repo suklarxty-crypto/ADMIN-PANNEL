@@ -14,6 +14,7 @@ export const PLATFORM_ALTERNATE_NAMES = [
 ];
 export const GITHUB_PROFILE = "https://github.com/anshaftofficial";
 export const MAIL_PROJECT = "https://ansh-aft-mail.netlify.app/";
+export const MAIL_PROJECT_NAME = "ANSH AFT Mail";
 
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "0.0.0.0", "[::1]"]);
 

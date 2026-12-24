@@ -1,0 +1,5 @@
+User-Agent: *
+Allow: /
+
+Host: ansh-aft-mail.netlify.app
+Sitemap: https://ansh-aft-mail.netlify.app/sitemap.xml

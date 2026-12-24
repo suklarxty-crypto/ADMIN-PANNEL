@@ -121,9 +121,12 @@ export default async function AboutPage() {
           <h3 className="text-sm font-semibold">Official projects</h3>
           <ul className="mt-3 space-y-2 text-xs leading-relaxed text-[var(--color-muted)]">
             <li>
-              <strong className="text-[var(--color-foreground)]">
+              <Link
+                href="/"
+                className="font-semibold text-[var(--color-foreground)] hover:text-[var(--color-primary)]"
+              >
                 {PLATFORM_NAME}
-              </strong>{" "}
+              </Link>{" "}
               — the API gateway and marketplace documented on this website.
             </li>
             <li>
