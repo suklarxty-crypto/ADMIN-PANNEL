@@ -6,9 +6,9 @@ import { getCatalogSummary } from "@/lib/catalog";
 import { formatNumber } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "About",
+  title: "About Ansh Aft and ANSH AFT API PANNEL",
   description:
-    "What ANSH AFT API PANNEL provides, who it is for and how developers access the APIs behind it.",
+    "ANSH AFT API PANNEL is founded by Ansh Aft, a cyber security researcher and bug finder. Learn what the platform provides and how developers access its APIs.",
 };
 export const dynamic = "force-dynamic";
 
@@ -68,6 +68,38 @@ export default async function AboutPage() {
           </div>
         ))}
       </div>
+
+      <section className="mt-14 rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-8">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--color-primary)]">
+          Founder
+        </p>
+        <h2 className="mt-3 text-2xl font-semibold tracking-tight">Ansh Aft</h2>
+        <p className="mt-4 max-w-3xl text-sm leading-relaxed text-[var(--color-muted)]">
+          ANSH AFT API PANNEL is built by <strong className="text-[var(--color-foreground)]">Ansh Aft</strong>,
+          a cyber security researcher and bug finder focused on web application
+          security, OSINT and responsible disclosure. The platform is an
+          extension of that work: reliable API access with security, quotas and
+          billing enforced on the server.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <a
+            href="https://github.com/anshaftofficial"
+            target="_blank"
+            rel="noreferrer noopener"
+            className="inline-flex h-10 items-center rounded-lg border border-[var(--color-border-strong)] px-4 text-xs font-medium transition-colors hover:border-[var(--color-primary)]"
+          >
+            GitHub profile
+          </a>
+          <a
+            href="https://ansh-aft-mail.netlify.app/"
+            target="_blank"
+            rel="noreferrer noopener"
+            className="inline-flex h-10 items-center rounded-lg border border-[var(--color-border-strong)] px-4 text-xs font-medium transition-colors hover:border-[var(--color-primary)]"
+          >
+            ANSH AFT Mail
+          </a>
+        </div>
+      </section>
 
       <section className="mt-14">
         <h2 className="text-xl font-semibold tracking-tight">Who it is for</h2>

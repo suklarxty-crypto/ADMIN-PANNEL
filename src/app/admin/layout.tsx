@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getSessionInfo } from "@/lib/session";
 import { Sidebar } from "@/components/layout/sidebar";
@@ -6,6 +7,10 @@ import { Topbar } from "@/components/layout/topbar";
 import { db } from "@/lib/db";
 import { and, eq, sql } from "drizzle-orm";
 import { notifications } from "@/lib/schema";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 export default async function AdminLayout({
   children,

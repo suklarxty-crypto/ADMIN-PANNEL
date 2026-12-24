@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -17,6 +18,10 @@ import { getCatalogSummary, listPublicApis } from "@/lib/catalog";
 import { listPlanCards } from "@/lib/pricing";
 import { getSessionInfo } from "@/lib/session";
 import { formatCurrency, formatNumber } from "@/lib/utils";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export const dynamic = "force-dynamic";
 
