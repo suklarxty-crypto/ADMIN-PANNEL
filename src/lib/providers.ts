@@ -45,7 +45,13 @@ export async function listProviderCredentialHints(providerId: string) {
 }
 
 function secretHintMasked(row: { encryptedValue: string }) {
-  return `••••${row.encryptedValue.slice(-6)}`;
+  // Fallback for rows stored before a hint was captured: the identifier is
+  // derived from the secret itself, never from the ciphertext.
+  try {
+    return secretHint(decryptSecret(row.encryptedValue));
+  } catch {
+    return "••••";
+  }
 }
 
 export async function upsertProviderCredential(input: {

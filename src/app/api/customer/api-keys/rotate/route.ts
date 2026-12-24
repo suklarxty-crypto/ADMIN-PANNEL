@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { customerApiKeys } from "@/lib/schema";
+import { apiKeyApiAccess, customerApiKeys } from "@/lib/schema";
 import { requireUserApi, serverError } from "@/lib/api";
 import { generateApiKey } from "@/lib/api-keys";
 import { writeAudit } from "@/lib/audit";
@@ -71,6 +71,22 @@ export async function POST(request: Request) {
         expiresAt: existing.expiresAt,
       })
       .returning();
+
+    // The rotated key inherits the API grants of the key it replaces,
+    // otherwise the new secret would be useless (403 api_not_allowed).
+    const grants = await db
+      .select({ apiId: apiKeyApiAccess.apiId })
+      .from(apiKeyApiAccess)
+      .where(eq(apiKeyApiAccess.apiKeyId, existing.id));
+    if (grants.length > 0) {
+      await db.insert(apiKeyApiAccess).values(
+        grants.map((grant) => ({
+          id: crypto.randomUUID(),
+          apiKeyId: created.id,
+          apiId: grant.apiId,
+        })),
+      );
+    }
 
     await writeAudit({
       actorId: auth.session.userId,

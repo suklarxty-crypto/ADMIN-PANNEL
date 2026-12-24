@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import {
@@ -34,7 +34,19 @@ export async function GET() {
     .where(eq(customerApiKeys.userId, auth.session.userId))
     .orderBy(desc(customerApiKeys.createdAt));
 
-  const access = await db.select().from(apiKeyApiAccess);
+  // Only the grants of this customer's own keys are loaded.
+  const access =
+    keys.length > 0
+      ? await db
+          .select()
+          .from(apiKeyApiAccess)
+          .where(
+            inArray(
+              apiKeyApiAccess.apiKeyId,
+              keys.map((key) => key.id),
+            ),
+          )
+      : [];
 
   const usableApis = await db
     .select({

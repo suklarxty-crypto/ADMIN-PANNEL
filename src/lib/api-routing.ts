@@ -604,7 +604,7 @@ export const ROUTING: Record<string, ApiRouting> = {
     providerId: "prov_script_pan_to_gst",
     baseUrl: "https://pan-to-gst.ansh-aft.example",
     endpoint: "/pan",
-    requiredParams: [{ name: "pan", type="string" }],
+    requiredParams: [{ name: "pan", type: "string" }],
     optionalParams: [],
   },
   "imei-device-check": {

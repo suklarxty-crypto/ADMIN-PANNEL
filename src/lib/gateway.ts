@@ -247,6 +247,13 @@ export async function enforceQuotas(
   monthStart.setUTCDate(1);
   monthStart.setUTCHours(0, 0, 0, 0);
 
+  // A quota that comes from the key itself (`monthlyQuota` on the key) is a
+  // budget for the whole key, so every request the key makes counts towards
+  // it. A quota that comes from the customer override, the pricing row or the
+  // catalogue is granted per API and must therefore only count the requests
+  // this key made for this API.
+  const keyScoped = limits.source === "key";
+
   const [keyUsage] = await db
     .select({ count: sql<number>`count(*)::int` })
     .from(apiUsageLogs)
@@ -254,14 +261,16 @@ export async function enforceQuotas(
       and(
         eq(apiUsageLogs.apiKeyId, key.id),
         gte(apiUsageLogs.createdAt, monthStart),
+        ...(keyScoped ? [] : [eq(apiUsageLogs.apiId, api.id)]),
       ),
     );
 
-  // The request quota is granted per key, so it is counted per key.
   if (limits.requestQuota > 0 && (keyUsage?.count ?? 0) >= limits.requestQuota) {
     throw new GatewayError(
       "quota_exceeded",
-      "Monthly quota for this API key has been reached.",
+      keyScoped
+        ? "Monthly quota for this API key has been reached."
+        : "Monthly quota for this API has been reached.",
       429,
     );
   }
@@ -460,7 +469,13 @@ export function resolveEndpointTemplate(
 
   const secret =
     credentialValues.get("API_KEY") ?? credentialValues.get("KEY") ?? "";
-  if (!secret) {
+  // A secret is only required when the path itself carries one. Templates such
+  // as `/users/{username}` are filled with customer input only.
+  const needsSecret = endpointPlaceholders(endpoint).some((name) => {
+    const lowered = name.toLowerCase();
+    return lowered === "api_key" || lowered === "key" || lowered === "apikey";
+  });
+  if (needsSecret && !secret) {
     throw new GatewayError(
       "provider_not_configured",
       "No API key is stored for this provider. Add it in Provider Secrets.",
@@ -560,6 +575,9 @@ export async function callProvider(params: {
     const suffix = upper.includes(".")
       ? upper.slice(upper.lastIndexOf(".") + 1)
       : upper;
+    // The bare suffix is also registered so a `{api_key}` path placeholder can
+    // be filled from a credential stored as `vehicle.api_key`.
+    if (!credentialValues.has(suffix)) credentialValues.set(suffix, value);
     switch (suffix) {
       case "API_KEY":
         headers["x-api-key"] = value;
@@ -639,10 +657,12 @@ export async function callProvider(params: {
     }
 
     if (!response.ok) {
-      await db
-        .update(apiProviders)
-        .set({ lastError: `HTTP ${response.status}`, lastTestedAt: new Date() })
-        .where(eq(apiProviders.id, provider.id));
+      if (provider) {
+        await db
+          .update(apiProviders)
+          .set({ lastError: `HTTP ${response.status}`, lastTestedAt: new Date() })
+          .where(eq(apiProviders.id, provider.id));
+      }
       // The upstream status and body are preserved so the client and the
       // documentation see the real error instead of a generic failure.
       throw new GatewayError(
@@ -655,10 +675,12 @@ export async function callProvider(params: {
       );
     }
 
-    await db
-      .update(apiProviders)
-      .set({ lastError: null, lastTestedAt: new Date(), lastSuccessAt: new Date() })
-      .where(eq(apiProviders.id, provider.id));
+    if (provider) {
+      await db
+        .update(apiProviders)
+        .set({ lastError: null, lastTestedAt: new Date(), lastSuccessAt: new Date() })
+        .where(eq(apiProviders.id, provider.id));
+    }
 
     return { status: response.status, body: parsed, contentType, durationMs };
   } catch (error) {

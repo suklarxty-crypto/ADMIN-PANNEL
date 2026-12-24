@@ -140,7 +140,26 @@ const EMAIL_PATTERN = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-
  * Replaces sensitive values with a placeholder. The shape of the value is
  * preserved so the documentation still describes the real response.
  */
-export function redactValue(value: unknown, key?: string): unknown {
+/**
+ * Bounds applied to every published sample. Real upstreams can return very
+ * large documents (a npm packument is megabytes) and those must never be
+ * copied into the documentation store.
+ */
+export const MAX_SAMPLE_KEYS = 50;
+export const MAX_SAMPLE_ARRAY = 10;
+export const MAX_SAMPLE_STRING = 300;
+export const MAX_SAMPLE_DEPTH = 4;
+/** Hard ceiling for one published sample, in bytes. */
+export const MAX_SAMPLE_BYTES = 32_000;
+
+type Budget = { bytes: number };
+
+export function redactValue(
+  value: unknown,
+  key?: string,
+  depth = 0,
+  budget: Budget = { bytes: MAX_SAMPLE_BYTES },
+): unknown {
   if (key && isSensitiveKey(key)) {
     if (typeof value === "number") return 0;
     if (typeof value === "boolean") return false;
@@ -149,24 +168,38 @@ export function redactValue(value: unknown, key?: string): unknown {
     return "[redacted]";
   }
 
+  if (budget.bytes <= 0) return "[truncated]";
+
   if (typeof value === "string") {
     if (EMAIL_PATTERN.test(value)) return "[email redacted]";
     if (PHONE_PATTERN.test(value) && value.replace(/\D/g, "").length >= 10) {
       return "[phone redacted]";
     }
-    return redactText(value);
+    const text = redactText(value).slice(0, MAX_SAMPLE_STRING);
+    budget.bytes -= text.length;
+    return text;
   }
 
   if (Array.isArray(value)) {
-    return value.slice(0, 20).map((item) => redactValue(item));
+    return value
+      .slice(0, MAX_SAMPLE_ARRAY)
+      .map((item) => redactValue(item, undefined, depth + 1, budget));
   }
 
   if (value && typeof value === "object") {
+    if (depth >= MAX_SAMPLE_DEPTH) return "[truncated]";
     const out: Record<string, unknown> = {};
+    let count = 0;
     for (const [childKey, childValue] of Object.entries(
       value as Record<string, unknown>,
     )) {
-      out[childKey] = redactValue(childValue, childKey);
+      if (count >= MAX_SAMPLE_KEYS) break;
+      if (budget.bytes <= 0) {
+        out["[truncated]"] = true;
+        break;
+      }
+      count += 1;
+      out[childKey] = redactValue(childValue, childKey, depth + 1, budget);
     }
     return out;
   }
