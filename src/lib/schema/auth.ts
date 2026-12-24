@@ -22,7 +22,7 @@ export const user = pgTable(
     banned: boolean("banned").notNull().default(false),
     banReason: text("ban_reason"),
     banExpires: timestamp("ban_expires"),
-    twoFactorEnabled: boolean("two_factor_enabled").notNull().default(false),
+    twoFactorEnabled: boolean("two_factor_enabled").notNull().default(true),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
   },

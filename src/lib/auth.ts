@@ -1,6 +1,12 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { admin, createAccessControl, twoFactor } from "better-auth/plugins";
+import {
+  admin,
+  captcha,
+  createAccessControl,
+  emailOTP,
+  twoFactor,
+} from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
 import { APIError } from "better-auth/api";
 import { eq } from "drizzle-orm";
@@ -9,6 +15,11 @@ import * as schema from "./schema";
 import { checkIpAllowlist, clientIp, recordSecurityEvent } from "./security";
 import { checkRateLimit } from "./rate-limit";
 import { sendEmail } from "./mail";
+import {
+  CAPTCHA_PROTECTED_ENDPOINTS,
+  isCaptchaProtectedPath,
+  turnstileServerConfig,
+} from "./turnstile";
 
 const statement = {
   user: [
@@ -135,6 +146,13 @@ export function validatePasswordStrength(password: string): string | null {
   return null;
 }
 
+const captchaConfig = turnstileServerConfig();
+const OTP_SEND_PATHS = new Set([
+  "/email-otp/send-verification-otp",
+  "/email-otp/request-password-reset",
+  "/two-factor/send-otp",
+]);
+
 const auth = betterAuth({
   database: drizzleAdapter(db, {
     provider: "pg",
@@ -156,17 +174,14 @@ const auth = betterAuth({
     minPasswordLength: 10,
     maxPasswordLength: 128,
     autoSignIn: false,
-    requireEmailVerification:
-      process.env.REQUIRE_EMAIL_VERIFICATION === "true",
-    sendResetPassword: async ({ user, url }) => {
-      await sendEmail({
-        to: user.email,
-        subject: "Reset your ANSH AFT API PANNEL password",
-        template: "password-reset",
-        html: `<p>Use this link to choose a new password:</p><p><a href="${url}">Reset password</a></p>`,
-        text: `Reset your password: ${url}`,
-      });
-    },
+    // Every customer must confirm ownership of their email with a one-time
+    // code before a password sign-in is accepted.
+    requireEmailVerification: true,
+  },
+  emailVerification: {
+    // An unverified sign-in attempt triggers a fresh email OTP via the
+    // emailOTP plugin override below.
+    sendOnSignIn: true,
   },
   session: {
     expiresIn: 60 * 60 * 24 * 7,
@@ -186,12 +201,79 @@ const auth = betterAuth({
     before: async (context) => {
       const path = (context as { path?: string }).path;
       const headers = context.request?.headers;
+      const body = (context.body ?? {}) as {
+        email?: string;
+        password?: string;
+        newPassword?: string;
+        type?: string;
+      };
+      const ip = clientIp(headers ?? new Headers()) ?? "unknown";
+
+      if (
+        path &&
+        isCaptchaProtectedPath(path) &&
+        turnstileServerConfig().mode === "missing"
+      ) {
+        return {
+          error: {
+            status: 503,
+            message:
+              "Captcha is not configured on this deployment. Set TURNSTILE_SECRET_KEY and NEXT_PUBLIC_TURNSTILE_SITE_KEY.",
+          },
+        };
+      }
+
+      // Passwordless email sign-in would bypass the password step; only the
+      // email verification and password reset OTP endpoints are supported.
+      if (path === "/sign-in/email-otp" || path === "/forget-password/email-otp") {
+        return {
+          error: {
+            status: 403,
+            message:
+              "This sign-in method is disabled. Sign in with your password and email verification code.",
+          },
+        };
+      }
+
+      if (path === "/two-factor/disable") {
+        return {
+          error: {
+            status: 403,
+            message:
+              "Two-factor authentication is mandatory and cannot be disabled. Contact the platform owner if you are locked out.",
+          },
+        };
+      }
+
+      if (path === "/email-otp/send-verification-otp") {
+        if (body.type !== "email-verification") {
+          return {
+            error: {
+              status: 400,
+              message: "Unsupported verification code type.",
+            },
+          };
+        }
+      }
+
+      if (path && OTP_SEND_PATHS.has(path)) {
+        const email = (body.email ?? "").trim().toLowerCase();
+        const perIp = await checkRateLimit("auth:otp:send:ip", ip, 10, "minute");
+        const perEmail = email
+          ? await checkRateLimit("auth:otp:send:email", email, 5, "minute")
+          : { allowed: true };
+        if (!perIp.allowed || !perEmail.allowed) {
+          return {
+            error: {
+              status: 429,
+              message:
+                "Too many verification code requests. Please wait a minute and try again.",
+            },
+          };
+        }
+      }
 
       if (path === "/sign-up/email") {
-        const body = (context.body ?? {}) as {
-          email?: string;
-          password?: string;
-        };
         if (body.email && !isAllowedSignupEmail(body.email)) {
           return {
             error: {
@@ -212,10 +294,21 @@ const auth = betterAuth({
         return;
       }
 
+      if (path === "/email-otp/reset-password" || path === "/reset-password") {
+        const password = body.password ?? body.newPassword;
+        if (password) {
+          const weakness = validatePasswordStrength(password);
+          if (weakness) {
+            return {
+              error: { status: 422, message: weakness },
+            };
+          }
+        }
+        return;
+      }
+
       if (path === "/sign-in/email" || path === "/sign-in/username") {
-        const body = (context.body ?? {}) as { email?: string };
         const identifier = (body.email ?? "").trim().toLowerCase();
-        const ip = clientIp(headers ?? new Headers()) ?? "unknown";
 
         const perUser = await checkRateLimit(
           "auth:signin:identifier",
@@ -232,6 +325,26 @@ const auth = betterAuth({
                 "Too many sign-in attempts. Please wait a minute and try again.",
             },
           };
+        }
+
+        // Upgrade legacy customer/staff rows so the mandatory email OTP second
+        // factor applies on this sign-in. The owner is excluded here: the
+        // session hook remains the hard gate for mandatory owner TOTP.
+        if (identifier.includes("@")) {
+          const account = await db.query.user.findFirst({
+            where: eq(schema.user.email, identifier),
+            columns: { id: true, role: true, twoFactorEnabled: true },
+          });
+          if (
+            account &&
+            account.role !== "super_admin" &&
+            !account.twoFactorEnabled
+          ) {
+            await db
+              .update(schema.user)
+              .set({ twoFactorEnabled: true, updatedAt: new Date() })
+              .where(eq(schema.user.id, account.id));
+          }
         }
 
         return;
@@ -266,7 +379,7 @@ const auth = betterAuth({
               "Registration is limited to Gmail addresses. Use your @gmail.com address.",
             );
           }
-          return { data: { ...user, email } };
+          return { data: { ...user, email, twoFactorEnabled: true } };
         },
       },
     },
@@ -351,6 +464,43 @@ const auth = betterAuth({
     },
   },
   plugins: [
+    ...(captchaConfig.mode === "missing"
+      ? []
+      : [
+          captcha({
+            provider: "cloudflare-turnstile",
+            secretKey: captchaConfig.secretKey,
+            endpoints: [...CAPTCHA_PROTECTED_ENDPOINTS],
+          }),
+        ]),
+    emailOTP({
+      otpLength: 6,
+      expiresIn: 300,
+      allowedAttempts: 5,
+      storeOTP: "encrypted",
+      overrideDefaultEmailVerification: true,
+      disableSignUp: true,
+      rateLimit: { window: 60, max: 5 },
+      async sendVerificationOTP({ email, otp, type }) {
+        const purpose =
+          type === "forget-password"
+            ? "reset your password"
+            : "verify your email address";
+        await sendEmail({
+          to: email,
+          subject:
+            type === "forget-password"
+              ? "Reset your password — ANSH AFT API PANNEL"
+              : "Verify your email — ANSH AFT API PANNEL",
+          template:
+            type === "forget-password"
+              ? "password-reset-otp"
+              : "email-verification",
+          html: `<p>Your one-time code to ${purpose} is:</p><p style="font-size:22px;font-weight:700;letter-spacing:4px">${otp}</p><p>This code expires in 5 minutes. If you did not request it, ignore this email.</p>`,
+          text: `Your one-time code to ${purpose} is ${otp}. It expires in 5 minutes. If you did not request it, ignore this email.`,
+        });
+      },
+    }),
     admin({
       defaultRole: "customer",
       adminRoles: [
@@ -365,6 +515,21 @@ const auth = betterAuth({
     twoFactor({
       issuer: "ANSH AFT API PANNEL",
       skipVerificationOnEnable: false,
+      otpOptions: {
+        period: 5,
+        digits: 6,
+        allowedAttempts: 5,
+        storeOTP: "encrypted",
+        async sendOTP({ user, otp }) {
+          await sendEmail({
+            to: user.email,
+            subject: "Your sign-in code — ANSH AFT API PANNEL",
+            template: "login-otp",
+            html: `<p>Your sign-in verification code is:</p><p style="font-size:22px;font-weight:700;letter-spacing:4px">${otp}</p><p>This code expires in 5 minutes. If you did not try to sign in, change your password immediately.</p>`,
+            text: `Your sign-in verification code is ${otp}. It expires in 5 minutes. If you did not try to sign in, change your password immediately.`,
+          });
+        },
+      },
     }),
     nextCookies(),
   ],

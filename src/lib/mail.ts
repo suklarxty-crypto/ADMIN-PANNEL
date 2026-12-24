@@ -1,11 +1,14 @@
 import crypto from "node:crypto";
+import nodemailer from "nodemailer";
 import { db } from "./db";
 import { emailLogs } from "./schema";
 
 export type EmailTemplate =
   | "registration"
   | "email-verification"
+  | "login-otp"
   | "password-reset"
+  | "password-reset-otp"
   | "order-confirmation"
   | "payment-confirmation"
   | "subscription-expiry"
@@ -21,11 +24,21 @@ export type SendEmailInput = {
   text?: string;
 };
 
-function renderTemplate(template: EmailTemplate, to: string): string {
+export type EmailDeliveryProvider = "resend" | "smtp" | "none";
+
+export function emailDeliveryProvider(): EmailDeliveryProvider {
+  if ((process.env.RESEND_API_KEY ?? "").trim()) return "resend";
+  if ((process.env.SMTP_HOST ?? "").trim()) return "smtp";
+  return "none";
+}
+
+function renderTemplate(template: EmailTemplate): string {
   const subject: Record<EmailTemplate, string> = {
     registration: "Welcome to ANSH AFT API PANNEL",
     "email-verification": "Verify your email address",
+    "login-otp": "Your sign-in verification code",
     "password-reset": "Reset your password",
+    "password-reset-otp": "Your password reset code",
     "order-confirmation": "Your order is confirmed",
     "payment-confirmation": "Payment received",
     "subscription-expiry": "Your subscription is expiring",
@@ -36,36 +49,91 @@ function renderTemplate(template: EmailTemplate, to: string): string {
   return subject[template];
 }
 
+async function sendViaResend(
+  apiKey: string,
+  from: string,
+  input: SendEmailInput,
+  subject: string,
+): Promise<void> {
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from,
+      to: [input.to],
+      subject,
+      html: input.html ?? `<p>${subject}</p>`,
+      text: input.text ?? subject,
+    }),
+  });
+  if (!response.ok) {
+    throw new Error(`Email provider responded ${response.status}`);
+  }
+}
+
+async function sendViaSmtp(
+  host: string,
+  from: string,
+  input: SendEmailInput,
+  subject: string,
+): Promise<void> {
+  const port = Number(process.env.SMTP_PORT || 587);
+  const secure =
+    process.env.SMTP_SECURE === "true" ||
+    process.env.SMTP_SECURE === "1" ||
+    port === 465;
+  const user = (process.env.SMTP_USER ?? "").trim();
+  const pass = process.env.SMTP_PASS ?? "";
+
+  const transport = nodemailer.createTransport({
+    host,
+    port,
+    secure,
+    auth: user ? { user, pass } : undefined,
+  });
+
+  await transport.sendMail({
+    from,
+    to: input.to,
+    subject,
+    html: input.html ?? `<p>${subject}</p>`,
+    text: input.text ?? subject,
+  });
+}
+
 /**
- * Sends an email through the configured provider.
- * When no provider is configured the message is logged to the email log
- * table and rendered in the server console so local development still works.
+ * Sends an email through the configured provider (Resend first, then SMTP).
+ * When no provider is configured the message is recorded in the email log
+ * table as `logged` and never contains the message body.
  */
-export async function sendEmail(input: SendEmailInput): Promise<{ id: string; delivered: boolean }> {
+export async function sendEmail(
+  input: SendEmailInput,
+): Promise<{ id: string; delivered: boolean }> {
   const id = crypto.randomUUID();
-  const subject = input.subject || renderTemplate(input.template, input.to);
-  const resendKey = process.env.RESEND_API_KEY;
-  const smtpHost = process.env.SMTP_HOST;
+  const subject = input.subject || renderTemplate(input.template);
+  const resendKey = (process.env.RESEND_API_KEY ?? "").trim();
+  const smtpHost = (process.env.SMTP_HOST ?? "").trim();
+  const from =
+    process.env.MAIL_FROM ?? "ANSH AFT API PANNEL <no-reply@ansh-aft.local>";
 
   try {
     if (resendKey) {
-      const response = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${resendKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from: process.env.MAIL_FROM ?? "ANSH AFT API PANNEL <no-reply@ansh-aft.local>",
-          to: [input.to],
-          subject,
-          html: input.html ?? `<p>${subject}</p>`,
-          text: input.text ?? subject,
-        }),
+      await sendViaResend(resendKey, from, input, subject);
+      await db.insert(emailLogs).values({
+        id,
+        to: input.to,
+        subject,
+        template: input.template,
+        status: "sent",
       });
-      if (!response.ok) {
-        throw new Error(`Email provider responded ${response.status}`);
-      }
+      return { id, delivered: true };
+    }
+
+    if (smtpHost) {
+      await sendViaSmtp(smtpHost, from, input, subject);
       await db.insert(emailLogs).values({
         id,
         to: input.to,
@@ -81,8 +149,8 @@ export async function sendEmail(input: SendEmailInput): Promise<{ id: string; de
       to: input.to,
       subject,
       template: input.template,
-      status: smtpHost ? "queued" : "logged",
-      error: smtpHost ? null : "No email provider configured — logged locally.",
+      status: "logged",
+      error: "No email provider configured — logged locally.",
     });
 
     if (process.env.NODE_ENV !== "production") {

@@ -9,6 +9,7 @@ import { StatusBadge } from "@/components/ui/badge";
 import { EmptyState, LoadingSkeleton } from "@/components/ui/feedback";
 import { StatCard } from "@/components/shared";
 import { formatDateTime } from "@/lib/utils";
+import { turnstileSiteMode } from "@/lib/turnstile-shared";
 
 type Attempt = {
   id: string;
@@ -29,9 +30,7 @@ export function SecurityPanel() {
   });
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
-  const [turnstile, setTurnstile] = React.useState(
-    Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY),
-  );
+  const [turnstileMode] = React.useState(() => turnstileSiteMode());
 
   async function load() {
     setLoading(true);
@@ -73,10 +72,16 @@ export function SecurityPanel() {
         />
         <StatCard
           label="Cloudflare Turnstile"
-          value={turnstile ? "Enabled" : "Not configured"}
+          value={
+            turnstileMode === "live"
+              ? "Enabled"
+              : turnstileMode === "test"
+                ? "Test mode"
+                : "Not configured"
+          }
           icon={<ShieldCheck className="h-5 w-5" />}
-          tone={turnstile ? "success" : "warning"}
-          hint="Captcha on public sign-in forms"
+          tone={turnstileMode === "live" ? "success" : "warning"}
+          hint="Captcha is mandatory on customer and admin sign-in"
         />
       </div>
 

@@ -3,7 +3,7 @@
 import * as React from "react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
-import { KeyRound, ShieldCheck, Smartphone, LogOut } from "lucide-react";
+import { KeyRound, LogOut, Mail, ShieldCheck, Smartphone } from "lucide-react";
 import { PageHeader } from "@/components/shared";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
@@ -24,14 +24,11 @@ type SessionRow = {
 export default function CustomerSecurityPage() {
   const router = useRouter();
   const [sessions, setSessions] = React.useState<SessionRow[]>([]);
-  const [twoFactorEnabled, setTwoFactorEnabled] = React.useState(false);
   const [loading, setLoading] = React.useState(true);
   const [currentPassword, setCurrentPassword] = React.useState("");
   const [newPassword, setNewPassword] = React.useState("");
   const [confirmPassword, setConfirmPassword] = React.useState("");
   const [savingPassword, setSavingPassword] = React.useState(false);
-  const [mfaCode, setMfaCode] = React.useState("");
-  const [mfaBusy, setMfaBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
   async function load() {
@@ -44,14 +41,6 @@ export default function CustomerSecurityPage() {
           createdAt: new Date(row.createdAt).toISOString(),
         })),
       );
-
-      const profile = await fetch("/api/customer/profile", {
-        cache: "no-store",
-      });
-      const payload = await profile.json();
-      if (profile.ok) {
-        setTwoFactorEnabled(Boolean(payload.data?.twoFactorEnabled));
-      }
     } catch {
       setError("Could not load your security settings.");
     } finally {
@@ -97,62 +86,6 @@ export default function CustomerSecurityPage() {
     }
   }
 
-  async function enableTwoFactor() {
-    setError(null);
-    setMfaBusy(true);
-    try {
-      const result = await authClient.twoFactor.enable({ password: currentPassword });
-      if (result.error) {
-        setError(result.error.message ?? "Could not enable two-factor authentication.");
-        return;
-      }
-      toast.success("Two-factor enabled. Verify the code to finish.");
-      setTwoFactorEnabled(true);
-    } catch {
-      setError("Could not enable two-factor authentication.");
-    } finally {
-      setMfaBusy(false);
-    }
-  }
-
-  async function disableTwoFactor() {
-    setError(null);
-    setMfaBusy(true);
-    try {
-      const result = await authClient.twoFactor.disable({ password: currentPassword });
-      if (result.error) {
-        setError(result.error.message ?? "Could not disable two-factor authentication.");
-        return;
-      }
-      toast.success("Two-factor disabled");
-      setTwoFactorEnabled(false);
-      setMfaCode("");
-    } catch {
-      setError("Could not disable two-factor authentication.");
-    } finally {
-      setMfaBusy(false);
-    }
-  }
-
-  async function verifyTotp() {
-    setError(null);
-    setMfaBusy(true);
-    try {
-      const result = await authClient.twoFactor.verifyTotp({ code: mfaCode.trim() });
-      if (result.error) {
-        setError(result.error.message ?? "That code was not accepted.");
-        return;
-      }
-      toast.success("Two-factor verified");
-      setMfaCode("");
-      await load();
-    } catch {
-      setError("That code was not accepted.");
-    } finally {
-      setMfaBusy(false);
-    }
-  }
-
   async function revokeSession(token: string) {
     try {
       await authClient.revokeSession({ token });
@@ -167,7 +100,7 @@ export default function CustomerSecurityPage() {
     <div className="space-y-4">
       <PageHeader
         title="Security"
-        description="Password, two-factor authentication and active sessions."
+        description="Password, sign-in verification and active sessions."
       />
 
       {error ? (
@@ -240,43 +173,24 @@ export default function CustomerSecurityPage() {
               Two-factor authentication
             </CardTitle>
             <CardDescription className="mt-1">
-              Protect the account with a TOTP code from your authenticator app.
+              Every sign-in is confirmed with a 6-digit code sent to your email.
             </CardDescription>
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between rounded-lg border border-[var(--color-border)] px-3 py-2.5">
-            <span className="text-xs">Status</span>
-            {twoFactorEnabled ? (
-              <Badge variant="success">Enabled</Badge>
-            ) : (
-              <Badge variant="warning">Not enabled</Badge>
-            )}
+            <span className="flex items-center gap-2 text-xs">
+              <Mail className="h-3.5 w-3.5 text-[var(--color-subtle)]" />
+              Email sign-in code
+            </span>
+            <Badge variant="success">Always on</Badge>
           </div>
-
-          {twoFactorEnabled ? (
-            <>
-              <div className="flex items-center gap-3">
-                <Input
-                  value={mfaCode}
-                  onChange={(event) => setMfaCode(event.target.value)}
-                  placeholder="6-digit code"
-                  inputMode="numeric"
-                  maxLength={6}
-                />
-                <Button variant="outline" onClick={verifyTotp} disabled={mfaBusy || mfaCode.length < 6}>
-                  Verify
-                </Button>
-              </div>
-              <Button variant="danger" onClick={disableTwoFactor} disabled={mfaBusy}>
-                {mfaBusy ? "Working…" : "Disable two-factor"}
-              </Button>
-            </>
-          ) : (
-            <Button onClick={enableTwoFactor} disabled={mfaBusy}>
-              {mfaBusy ? "Working…" : "Enable two-factor"}
-            </Button>
-          )}
+          <p className="text-xs leading-relaxed text-[var(--color-muted)]">
+            Email verification is mandatory for all customer accounts and cannot
+            be disabled. After your password you will enter the one-time code we
+            send to your registered email address. If you lose access to that
+            mailbox, contact platform support to recover your account.
+          </p>
         </CardContent>
       </Card>
 
@@ -323,7 +237,7 @@ export default function CustomerSecurityPage() {
                     variant="ghost"
                     size="sm"
                     className="text-[var(--color-danger)]"
-                    onClick={() => revokeSession(row.id)}
+                    onClick={() => revokeSession(row.token)}
                   >
                     Revoke
                   </Button>
