@@ -1,6 +1,11 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Privacy Policy" };
+export const metadata = pageMetadata({
+  title: "Privacy Policy",
+  description:
+    "How ANSH AFT API PANNEL collects, uses, stores and deletes account data, API request logs and provider credentials.",
+  path: "/legal/privacy",
+});
 
 const SECTIONS = [
   {

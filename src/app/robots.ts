@@ -3,6 +3,12 @@ import { siteUrl } from "@/lib/brand";
 
 export default function robots(): MetadataRoute.Robots {
   const base = siteUrl();
+  let host = base;
+  try {
+    host = new URL(base).host;
+  } catch {
+    host = base.replace(/^https?:\/\//, "");
+  }
 
   return {
     rules: [
@@ -23,6 +29,6 @@ export default function robots(): MetadataRoute.Robots {
       },
     ],
     sitemap: `${base}/sitemap.xml`,
-    host: base,
+    host,
   };
 }

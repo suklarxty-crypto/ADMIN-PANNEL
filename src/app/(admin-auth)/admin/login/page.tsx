@@ -1,14 +1,16 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 import { AdminLoginForm } from "@/components/auth/admin-login-form";
+import { pageMetadata } from "@/lib/seo";
 import { getSessionInfo } from "@/lib/session";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Admin sign in",
   description: "Restricted administrator access for ANSH AFT API PANNEL.",
-};
+  path: "/admin/login",
+  noIndex: true,
+});
 
 export default async function AdminLoginPage() {
   const session = await getSessionInfo();

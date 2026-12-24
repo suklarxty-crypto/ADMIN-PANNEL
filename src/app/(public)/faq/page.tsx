@@ -1,13 +1,14 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { FaqAccordion } from "@/components/public/faq-accordion";
 import { Reveal, SectionHeading } from "@/components/public/reveal";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "FAQ",
   description:
-    "Answers about accounts, plans, API keys, subscriptions, usage and support on ANSH AFT API PANNEL.",
-};
+    "Answers about accounts, plans, API keys, subscriptions, usage and support on ANSH AFT API PANNEL, the official platform by Ansh Aft.",
+  path: "/faq",
+});
 
 const FAQS = [
   {

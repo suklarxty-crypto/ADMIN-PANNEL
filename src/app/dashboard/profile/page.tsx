@@ -237,6 +237,10 @@ export default function CustomerProfilePage() {
                       <img
                         src={profile.image}
                         alt="Profile picture"
+                        width={56}
+                        height={56}
+                        loading="lazy"
+                        decoding="async"
                         className="h-14 w-14 rounded-full object-cover"
                       />
                     ) : (

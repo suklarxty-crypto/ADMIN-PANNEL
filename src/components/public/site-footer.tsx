@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PLATFORM_NAME } from "@/lib/brand";
+import { GITHUB_PROFILE, PLATFORM_NAME } from "@/lib/brand";
 import { getSetting } from "@/lib/settings";
 
 const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
@@ -109,7 +109,18 @@ export async function SiteFooter() {
           <p>
             © {new Date().getFullYear()} {PLATFORM_NAME}. All rights reserved.
           </p>
-          <p>Built for developers who ship.</p>
+          <p>
+            Built for developers who ship. Founded by{" "}
+            <a
+              href={GITHUB_PROFILE}
+              target="_blank"
+              rel="me noreferrer noopener"
+              className="text-[var(--color-muted)] hover:text-[var(--color-foreground)]"
+            >
+              Ansh Aft
+            </a>
+            .
+          </p>
         </div>
       </div>
     </footer>

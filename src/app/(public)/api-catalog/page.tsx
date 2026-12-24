@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
 import { CatalogExplorer } from "@/components/public/catalog-explorer";
 import { Reveal, SectionHeading } from "@/components/public/reveal";
 import { listCatalogCategories, listPublicApis } from "@/lib/catalog";
+import { pageMetadata } from "@/lib/seo";
 import { getSessionInfo } from "@/lib/session";
 
-export const metadata: Metadata = {
-  title: "API catalog",
+export const metadata = pageMetadata({
+  title: "API Catalog",
   description:
-    "Browse every API available on ANSH AFT API PANNEL — endpoints, limits, plans and pricing.",
-};
+    "Browse every API available on ANSH AFT API PANNEL — endpoints, limits, plans and pricing from the official API platform by Ansh Aft.",
+  path: "/api-catalog",
+});
 export const dynamic = "force-dynamic";
 
 export default async function ApiCatalogPage() {

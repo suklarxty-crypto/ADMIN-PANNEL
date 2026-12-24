@@ -217,6 +217,10 @@ export function WalletPanel({
                 <img
                   src={qr}
                   alt="UPI payment QR code"
+                  width={176}
+                  height={176}
+                  loading="lazy"
+                  decoding="async"
                   className="h-44 w-44 rounded-lg bg-white p-2"
                 />
               ) : (

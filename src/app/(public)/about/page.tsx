@@ -1,19 +1,39 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Boxes, CreditCard, KeyRound, ShieldCheck, Users } from "lucide-react";
 import { Reveal, SectionHeading } from "@/components/public/reveal";
+import {
+  GITHUB_PROFILE,
+  MAIL_PROJECT,
+  PLATFORM_NAME,
+} from "@/lib/brand";
 import { getCatalogSummary } from "@/lib/catalog";
+import { pageMetadata } from "@/lib/seo";
+import { getSetting } from "@/lib/settings";
 import { formatNumber } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "About Ansh Aft and ANSH AFT API PANNEL",
+export const metadata = pageMetadata({
+  title: "About Ansh Aft",
   description:
-    "ANSH AFT API PANNEL is founded by Ansh Aft, a cyber security researcher and bug finder. Learn what the platform provides and how developers access its APIs.",
-};
+    "Meet Ansh Aft, founder of ANSH AFT API PANNEL — a cyber security researcher and bug finder. See the official introduction, real projects, skills and contact links.",
+  path: "/about",
+});
 export const dynamic = "force-dynamic";
 
+const SKILLS = [
+  "Cyber security",
+  "Web application security",
+  "Bug bounty",
+  "OSINT",
+  "API security",
+  "Responsible disclosure",
+];
+
 export default async function AboutPage() {
-  const summary = await getCatalogSummary();
+  const [summary, supportEmail, socialLinks] = await Promise.all([
+    getCatalogSummary(),
+    getSetting<string>("public.support_email", ""),
+    getSetting<{ label: string; url: string }[]>("public.social_links", []),
+  ]);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
@@ -75,29 +95,98 @@ export default async function AboutPage() {
         </p>
         <h2 className="mt-3 text-2xl font-semibold tracking-tight">Ansh Aft</h2>
         <p className="mt-4 max-w-3xl text-sm leading-relaxed text-[var(--color-muted)]">
-          ANSH AFT API PANNEL is built by <strong className="text-[var(--color-foreground)]">Ansh Aft</strong>,
-          a cyber security researcher and bug finder focused on web application
-          security, OSINT and responsible disclosure. The platform is an
+          <strong className="text-[var(--color-foreground)]">Ansh Aft</strong> is
+          a cyber security researcher and bug finder, and the founder of{" "}
+          {PLATFORM_NAME}. His public work focuses on web application security,
+          bug bounty, OSINT and responsible disclosure. This platform is an
           extension of that work: reliable API access with security, quotas and
           billing enforced on the server.
         </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <a
-            href="https://github.com/anshaftofficial"
-            target="_blank"
-            rel="noreferrer noopener"
-            className="inline-flex h-10 items-center rounded-lg border border-[var(--color-border-strong)] px-4 text-xs font-medium transition-colors hover:border-[var(--color-primary)]"
-          >
-            GitHub profile
-          </a>
-          <a
-            href="https://ansh-aft-mail.netlify.app/"
-            target="_blank"
-            rel="noreferrer noopener"
-            className="inline-flex h-10 items-center rounded-lg border border-[var(--color-border-strong)] px-4 text-xs font-medium transition-colors hover:border-[var(--color-primary)]"
-          >
-            ANSH AFT Mail
-          </a>
+
+        <div className="mt-7">
+          <h3 className="text-sm font-semibold">Skills and interests</h3>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {SKILLS.map((skill) => (
+              <li
+                key={skill}
+                className="rounded-full border border-[var(--color-border-strong)] px-3 py-1 text-[11px] text-[var(--color-muted)]"
+              >
+                {skill}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="mt-7">
+          <h3 className="text-sm font-semibold">Official projects</h3>
+          <ul className="mt-3 space-y-2 text-xs leading-relaxed text-[var(--color-muted)]">
+            <li>
+              <strong className="text-[var(--color-foreground)]">
+                {PLATFORM_NAME}
+              </strong>{" "}
+              — the API gateway and marketplace documented on this website.
+            </li>
+            <li>
+              <a
+                href={MAIL_PROJECT}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="text-[var(--color-primary)] hover:underline"
+              >
+                ANSH AFT Mail
+              </a>{" "}
+              — a mail project founded by Ansh Aft.
+            </li>
+          </ul>
+        </div>
+
+        <div className="mt-7">
+          <h3 className="text-sm font-semibold">Official links and contact</h3>
+          <div className="mt-3 flex flex-wrap gap-3">
+            <a
+              href={GITHUB_PROFILE}
+              target="_blank"
+              rel="me noreferrer noopener"
+              className="inline-flex h-10 items-center rounded-lg border border-[var(--color-border-strong)] px-4 text-xs font-medium transition-colors hover:border-[var(--color-primary)]"
+            >
+              GitHub profile
+            </a>
+            <a
+              href={MAIL_PROJECT}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="inline-flex h-10 items-center rounded-lg border border-[var(--color-border-strong)] px-4 text-xs font-medium transition-colors hover:border-[var(--color-primary)]"
+            >
+              ANSH AFT Mail
+            </a>
+            <Link
+              href="/contact"
+              className="inline-flex h-10 items-center rounded-lg border border-[var(--color-border-strong)] px-4 text-xs font-medium transition-colors hover:border-[var(--color-primary)]"
+            >
+              Contact page
+            </Link>
+            {supportEmail ? (
+              <a
+                href={`mailto:${supportEmail}`}
+                className="inline-flex h-10 items-center rounded-lg border border-[var(--color-border-strong)] px-4 text-xs font-medium transition-colors hover:border-[var(--color-primary)]"
+              >
+                Email support
+              </a>
+            ) : null}
+            {Array.isArray(socialLinks)
+              ? socialLinks.map((link) => (
+                  <a
+                    key={link.url}
+                    href={link.url}
+                    target="_blank"
+                    rel="me noreferrer noopener"
+                    className="inline-flex h-10 items-center rounded-lg border border-[var(--color-border-strong)] px-4 text-xs font-medium transition-colors hover:border-[var(--color-primary)]"
+                  >
+                    {link.label}
+                  </a>
+                ))
+              : null}
+          </div>
         </div>
       </section>
 

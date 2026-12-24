@@ -1,6 +1,11 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Terms of Service" };
+export const metadata = pageMetadata({
+  title: "Terms of Service",
+  description:
+    "Terms for using ANSH AFT API PANNEL, including subscriptions, API keys, metering, payments and third-party providers.",
+  path: "/legal/terms",
+});
 
 const SECTIONS = [
   {

@@ -1,13 +1,14 @@
-import type { Metadata } from "next";
 import { ContactForm } from "@/components/public/contact-form";
 import { Reveal, SectionHeading } from "@/components/public/reveal";
+import { pageMetadata } from "@/lib/seo";
 import { getSetting } from "@/lib/settings";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Contact",
   description:
-    "Talk to the ANSH AFT API PANNEL team about APIs, plans, integrations or support.",
-};
+    "Contact the ANSH AFT API PANNEL team about APIs, plans, integrations or support. Official contact page for the platform founded by Ansh Aft.",
+  path: "/contact",
+});
 export const dynamic = "force-dynamic";
 
 export default async function ContactPage() {

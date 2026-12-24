@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -15,13 +14,17 @@ import { Reveal, SectionHeading } from "@/components/public/reveal";
 import { ApiCard } from "@/components/public/api-card";
 import { CodeBlock } from "@/components/public/code-block";
 import { getCatalogSummary, listPublicApis } from "@/lib/catalog";
+import { PLATFORM_TAGLINE } from "@/lib/brand";
 import { listPlanCards } from "@/lib/pricing";
+import { pageMetadata } from "@/lib/seo";
 import { getSessionInfo } from "@/lib/session";
 import { formatCurrency, formatNumber } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/" },
-};
+export const metadata = pageMetadata({
+  title: "Official API Platform by Ansh Aft",
+  description: `${PLATFORM_TAGLINE} Explore ANSH AFT API PANNEL, founded by Ansh Aft.`,
+  path: "/",
+});
 
 export const dynamic = "force-dynamic";
 
@@ -74,6 +77,11 @@ const STEPS = [
 ];
 
 const FAQS = [
+  {
+    question: "Who is Ansh Aft?",
+    answer:
+      "Ansh Aft is a cyber security researcher, bug finder and the founder of ANSH AFT API PANNEL. His public work focuses on web application security, bug bounty, OSINT and responsible disclosure. The About page contains the official introduction and verified links.",
+  },
   {
     question: "What is ANSH AFT API PANNEL?",
     answer:
@@ -159,6 +167,17 @@ export default async function LandingPage() {
                 Discover and integrate powerful APIs through one reliable
                 platform. Explore available services, manage API access and build
                 faster with developer-friendly tools.
+              </p>
+
+              <p className="mt-4 text-xs text-[var(--color-subtle)]">
+                Founded by{" "}
+                <Link
+                  href="/about"
+                  className="font-medium text-[var(--color-primary)] hover:underline"
+                >
+                  Ansh Aft
+                </Link>
+                , cyber security researcher and bug finder.
               </p>
 
               <div className="mt-9 flex flex-wrap gap-3">
@@ -463,7 +482,7 @@ print(response.json()["data"])`}
           />
         </Reveal>
         <div className="mt-10 space-y-3">
-          {FAQS.slice(0, 5).map((faq, index) => (
+          {FAQS.slice(0, 6).map((faq, index) => (
             <Reveal key={faq.question} delay={index * 0.05}>
               <details className="group rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-4 transition-colors open:border-[var(--color-primary)]/50">
                 <summary className="cursor-pointer list-none text-sm font-medium marker:hidden">

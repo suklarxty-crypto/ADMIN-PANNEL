@@ -1,6 +1,11 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Refund Policy" };
+export const metadata = pageMetadata({
+  title: "Refund Policy",
+  description:
+    "Refund and cancellation policy for ANSH AFT API PANNEL subscriptions, unused time, consumed credits and failed requests.",
+  path: "/legal/refund",
+});
 
 const SECTIONS = [
   {

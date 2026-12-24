@@ -1,43 +1,65 @@
 import { SiteFooter } from "@/components/public/site-footer";
 import { SiteHeader } from "@/components/public/site-header";
-import { PLATFORM_NAME, PLATFORM_TAGLINE, siteUrl } from "@/lib/brand";
+import {
+  FOUNDER_ALTERNATE_NAMES,
+  FOUNDER_NAME,
+  GITHUB_PROFILE,
+  PLATFORM_ALTERNATE_NAMES,
+  PLATFORM_NAME,
+  PLATFORM_TAGLINE,
+  siteUrl,
+} from "@/lib/brand";
+import { getSetting } from "@/lib/settings";
 
-const GITHUB_PROFILE = "https://github.com/anshaftofficial";
-const MAIL_PROJECT = "https://ansh-aft-mail.netlify.app/";
-
-export default function PublicLayout({
+export default async function PublicLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   const base = siteUrl();
+  const supportEmail = await getSetting<string>("public.support_email", "");
+
+  const organization = {
+    "@type": "Organization",
+    "@id": `${base}/#organization`,
+    name: "ANSH AFT",
+    alternateName: PLATFORM_ALTERNATE_NAMES,
+    url: base,
+    logo: `${base}/icon.png`,
+    description: PLATFORM_TAGLINE,
+    founder: { "@id": `${base}/#founder` },
+    sameAs: [GITHUB_PROFILE],
+    ...(supportEmail
+      ? {
+          contactPoint: {
+            "@type": "ContactPoint",
+            contactType: "customer support",
+            email: supportEmail,
+            url: `${base}/contact`,
+          },
+        }
+      : {}),
+  };
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "Organization",
-        "@id": `${base}/#organization`,
-        name: PLATFORM_NAME,
-        url: base,
-        logo: `${base}/icon.svg`,
-        description: PLATFORM_TAGLINE,
-        founder: { "@id": `${base}/#founder` },
-        sameAs: [GITHUB_PROFILE],
-      },
+      organization,
       {
         "@type": "Person",
         "@id": `${base}/#founder`,
-        name: "Ansh Aft",
-        alternateName: ["ANSH AFT", "Ansh Tiwari"],
-        url: GITHUB_PROFILE,
-        sameAs: [GITHUB_PROFILE, MAIL_PROJECT],
+        name: FOUNDER_NAME,
+        alternateName: FOUNDER_ALTERNATE_NAMES,
+        url: `${base}/about`,
+        sameAs: [GITHUB_PROFILE],
         jobTitle: "Cyber Security Researcher",
+        description: `Founder of ${PLATFORM_NAME}, focused on cyber security, web application security, bug bounty and OSINT.`,
         knowsAbout: [
           "Cyber Security",
-          "Penetration Testing",
+          "Web Application Security",
           "Bug Bounty",
           "OSINT",
-          "Web Application Security",
+          "API Security",
         ],
       },
       {
@@ -45,7 +67,9 @@ export default function PublicLayout({
         "@id": `${base}/#website`,
         url: base,
         name: PLATFORM_NAME,
+        alternateName: PLATFORM_ALTERNATE_NAMES,
         description: PLATFORM_TAGLINE,
+        inLanguage: "en",
         publisher: { "@id": `${base}/#organization` },
       },
     ],

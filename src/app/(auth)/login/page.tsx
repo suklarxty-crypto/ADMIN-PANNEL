@@ -1,7 +1,13 @@
-import type { Metadata } from "next";
 import { AuthForm } from "@/components/auth/auth-form";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Sign in" };
+export const metadata = pageMetadata({
+  title: "Sign in",
+  description:
+    "Sign in to your ANSH AFT API PANNEL account to manage API keys, usage and billing.",
+  path: "/login",
+  noIndex: true,
+});
 
 export default function Page() {
   return (

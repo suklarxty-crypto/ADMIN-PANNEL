@@ -1,7 +1,13 @@
-import type { Metadata } from "next";
 import { AuthForm } from "@/components/auth/auth-form";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Verify email" };
+export const metadata = pageMetadata({
+  title: "Verify email",
+  description:
+    "Confirm your email address to activate your ANSH AFT API PANNEL account.",
+  path: "/verify-email",
+  noIndex: true,
+});
 
 export default function Page() {
   return (

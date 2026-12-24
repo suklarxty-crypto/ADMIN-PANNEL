@@ -12,9 +12,9 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CodeBlock } from "@/components/public/code-block";
-import { Reveal, SectionHeading } from "@/components/public/reveal";
 import { getPublicApi } from "@/lib/catalog";
 import { latestObservedResponse } from "@/lib/observed-responses";
+import { pageMetadata } from "@/lib/seo";
 import { getSessionInfo } from "@/lib/session";
 import { formatCurrency, formatNumber } from "@/lib/utils";
 
@@ -27,11 +27,17 @@ export async function generateMetadata({
 }: Params): Promise<Metadata> {
   const { slug } = await params;
   const api = await getPublicApi(slug);
-  if (!api) return { title: "API not found" };
-  return {
+  if (!api) {
+    return {
+      title: "API not found",
+      robots: { index: false, follow: false },
+    };
+  }
+  return pageMetadata({
     title: api.name,
     description: api.description,
-  };
+    path: `/api-catalog/${api.slug}`,
+  });
 }
 
 export default async function ApiDetailPage({ params }: Params) {

@@ -1,16 +1,17 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight } from "lucide-react";
 import { CodeBlock } from "@/components/public/code-block";
 import { Reveal, SectionHeading } from "@/components/public/reveal";
 import { listPublicApis } from "@/lib/catalog";
+import { pageMetadata } from "@/lib/seo";
 import { formatNumber } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "Documentation",
+export const metadata = pageMetadata({
+  title: "API Documentation",
   description:
-    "Get started with ANSH AFT API PANNEL — authentication, endpoints, parameters, error codes and rate limits.",
-};
+    "Get started with ANSH AFT API PANNEL — authentication, endpoints, parameters, error codes and rate limits for the official API platform.",
+  path: "/documentation",
+});
 export const dynamic = "force-dynamic";
 
 const ERROR_CODES = [

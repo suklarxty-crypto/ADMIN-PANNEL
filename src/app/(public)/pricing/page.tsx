@@ -1,16 +1,17 @@
-import type { Metadata } from "next";
 import { Tag } from "lucide-react";
 import { PricingCards } from "@/components/public/pricing-cards";
 import { Reveal, SectionHeading } from "@/components/public/reveal";
 import { listPlanCards, listPublicCoupons } from "@/lib/pricing";
+import { pageMetadata } from "@/lib/seo";
 import { getSessionInfo } from "@/lib/session";
 import { formatCurrency, formatDate } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "Pricing",
+export const metadata = pageMetadata({
+  title: "API Pricing",
   description:
     "Transparent plans for ANSH AFT API PANNEL — monthly, yearly and custom-duration subscriptions with credits and request allowances.",
-};
+  path: "/pricing",
+});
 export const dynamic = "force-dynamic";
 
 export default async function PricingPage() {

@@ -1,7 +1,13 @@
-import type { Metadata } from "next";
 import { AuthForm } from "@/components/auth/auth-form";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Reset password" };
+export const metadata = pageMetadata({
+  title: "Reset password",
+  description:
+    "Reset the password for your ANSH AFT API PANNEL account by email.",
+  path: "/forgot-password",
+  noIndex: true,
+});
 
 export default function Page() {
   return (
