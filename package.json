@@ -15,7 +15,12 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "admin:create": "tsx scripts/create-admin.ts",
-    "api:route:sync": "tsx scripts/sync-api-routing.ts"
+    "api:route:sync": "tsx scripts/sync-api-routing.ts",
+    "owner:verify": "tsx scripts/owner-access.ts verify",
+    "owner:reset-password": "tsx scripts/owner-access.ts reset-password",
+    "owner:2fa-status": "tsx scripts/owner-access.ts 2fa-status",
+    "owner:2fa-code": "tsx scripts/owner-access.ts 2fa-code",
+    "owner:2fa-reset": "tsx scripts/owner-access.ts 2fa-reset"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",
