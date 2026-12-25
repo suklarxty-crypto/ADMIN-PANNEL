@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ANSH AFT">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="35%" r="75%">
+      <stop offset="0" stop-color="#0d2b17"/>
+      <stop offset="1" stop-color="#030504"/>
+    </radialGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="1.4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <rect x="1.25" y="1.25" width="61.5" height="61.5" rx="12.75" fill="none" stroke="#00ff41" stroke-opacity=".35" stroke-width="1.5"/>
+  <g filter="url(#glow)">
+    <path d="M32 6 54 18.5v27L32 58 10 45.5v-27Z" fill="none" stroke="#00ff41" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M19.5 40 29 18.5 38.5 40M23 32.8h12" fill="none" stroke="#00ff41" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <path d="M43.5 44.5h7" stroke="#8dffa9" stroke-width="2.4" stroke-linecap="round"/>
+</svg>
