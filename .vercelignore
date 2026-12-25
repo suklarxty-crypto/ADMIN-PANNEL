@@ -1,0 +1,14 @@
+.env
+.env.local
+.env.*.local
+.git
+.ideavo
+.ideavo-attachments
+.next
+node_modules
+dist
+downloads
+AFT-VEHICLE-INFO-FULL-SOURCE.zip
+*.log
+npm-debug.log*
+tsconfig.tsbuildinfo
