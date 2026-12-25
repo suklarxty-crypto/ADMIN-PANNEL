@@ -6,3 +6,7 @@ dist
 .env
 next-env.d.ts
 tsconfig.tsbuildinfo
+.vercel
+.env.local
+.env.*.local
+npm-debug.log*

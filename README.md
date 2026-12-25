@@ -1,56 +1,59 @@
-# ANSH AFT API PANNEL
+# AFT VEHICLE INFO
 
-Premium API gateway SaaS: public marketing site, customer dashboard, API gateway, and admin control panel.
+An independent, free Indian vehicle information lookup platform.
+
+- **Founder:** ANSH AFT
+- **GitHub:** https://github.com/anshaftofficial/anshaftofficial
+- **Scope:** vehicle registration lookup only — no challans, no payments, no admin dashboard, no CAPTCHA.
 
 ## Stack
 
-Next.js 15 (App Router) · TypeScript · Tailwind CSS v4 · Drizzle ORM · PostgreSQL (Neon) · Better Auth
+Next.js 15 (App Router) · TypeScript · Tailwind CSS v4 · Node.js server routes.
 
 ## Getting started
 
 ```bash
 npm install
 cp .env.example .env
-npm run db:migrate  # apply Drizzle migrations
-npm run db:seed     # optional: seed catalog, providers, plans, coupons
-npm run dev       # http://localhost:4000
+# set VEHICLE_API_KEY and SESSION_SECRET
+npm run dev
 ```
 
-Useful scripts:
+Production checks:
 
 ```bash
-npm run build      # production build
-npm run lint       # ESLint
-npm run test       # Vitest unit tests
-npx tsc --noEmit   # type check
-npm run start      # serve the production build
+npm run typecheck
+npm run lint
+npm run build
+npm run start
 ```
 
-## Roles
+## Configuration
 
-Better Auth access-control roles: `customer`, `viewer`, `support`, `admin`, `super_admin`.
-Create the first admin with `npx tsx scripts/create-admin.ts`.
+All secrets are server-side. Set these in `.env` / the deployment environment:
 
-## API gateway
+| Variable | Purpose |
+| --- | --- |
+| `VEHICLE_API_BASE_URL` | Authorised upstream vehicle API endpoint |
+| `VEHICLE_API_KEY` | Upstream API key (never sent to the browser) |
+| `SESSION_SECRET` | Signs 30-day session cookies and short-lived request tokens |
+| `VEHICLE_DAILY_LIMIT` | Per-session daily fair-use limit (default `1000`) |
+| `NEXT_PUBLIC_APP_URL` | Canonical public URL for metadata |
+| `ALLOWED_ORIGINS` | Optional extra allowed origins, comma separated |
 
-All catalog APIs are served through `/api/v1/[slug]`. Requests require an API key
-(`x-api-key`, `Authorization: Bearer …`, or `?api_key=`). Keys are stored as
-HMAC-SHA-256 hashes; the raw key is shown only once at creation.
+## Security model
 
-Entitlement is enforced server-side:
+- Signed, HttpOnly, SameSite=Lax session cookie with a 30-day lifetime; `Secure` on HTTPS.
+- CSRF token + one-time, short-lived request token for every lookup.
+- Per-session and per-IP minute limits, daily quotas, concurrency caps and temporary abuse blocks.
+- Upstream responses are validated and filtered. Owner, chassis, engine, contact and address fields are withheld.
+- Security headers (CSP, nosniff, referrer policy, permissions policy) are set in `next.config.ts`.
+- No admin dashboard, CAPTCHA, account system or payment integration exists.
 
-- key-scoped access (`api_key_api_access`) → customer grant → active subscription plan access
-- no subscription and no grant → `403 subscription_required`
-- no entitlement for the requested API → `403 api_not_allowed`
+The in-memory limiter is appropriate for a single Node instance. On a multi-instance
+serverless deployment, use a shared store (for example Redis/Upstash) to make limits
+globally consistent.
 
-Pricing, coupons, quotas, rate limits, credits, and audit logs are computed and
-validated on the server. Provider credentials are encrypted with AES-256-GCM and
-never exposed publicly. Upstream hosts are restricted to the provider's
-registered base URL (SSRF protection).
+## Pages
 
-## Configuration required before production
-
-See `.env.example`. Optional integrations (payments, email, Firebase Storage,
-Turnstile) are wired but stay disabled until their keys are supplied. Upstream
-API scripts additionally need their `SCRIPT_*_BASE_URL` values and provider
-credentials entered in **Admin → Provider Secrets**.
+`/` · `/lookup` · `/about` · `/privacy` · `/terms`

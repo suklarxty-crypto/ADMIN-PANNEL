@@ -1,50 +1,65 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
-import "./globals.css";
-import { Toaster } from "sonner";
-import { TooltipProvider } from "@/components/ui/primitives";
+import type { ReactNode } from "react";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { SITE_URL } from "@/lib/config";
+import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "ANSH AFT API PANNEL — API Management Platform",
-    template: "%s · ANSH AFT API PANNEL",
+    default: "AFT VEHICLE INFO — Free Indian Vehicle Lookup",
+    template: "%s · AFT VEHICLE INFO",
   },
   description:
-    "Enterprise API management platform: unified gateway, API keys, subscriptions, credits and analytics.",
+    "Look up Indian vehicle registration details for free. Manufacturer, model, fuel type, RTO, registration date, status and compliance information — no account, no CAPTCHA.",
+  applicationName: "AFT VEHICLE INFO",
+  authors: [{ name: "ANSH AFT", url: "https://github.com/anshaftofficial/anshaftofficial" }],
+  creator: "ANSH AFT",
+  keywords: [
+    "vehicle info",
+    "vehicle registration lookup",
+    "Indian vehicle details",
+    "RC lookup",
+    "RTO details",
+    "AFT Vehicle Info",
+  ],
+  icons: {
+    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+  },
+  openGraph: {
+    title: "AFT VEHICLE INFO — Free Indian Vehicle Lookup",
+    description:
+      "Read verified Indian vehicle registration details for free. Independent, privacy-first and built by ANSH AFT.",
+    type: "website",
+    siteName: "AFT VEHICLE INFO",
+    locale: "en_IN",
+  },
+  twitter: {
+    card: "summary",
+    title: "AFT VEHICLE INFO",
+    description: "Free, independent Indian vehicle registration lookup by ANSH AFT.",
+  },
+  robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#050507",
   width: "device-width",
   initialScale: 1,
+  maximumScale: 5,
+  themeColor: "#f5f2e9",
+  colorScheme: "light",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.variable} font-sans antialiased`}>
-        <TooltipProvider>
-          {children}
-          <Toaster
-            theme="dark"
-            position="bottom-right"
-            toastOptions={{
-              classNames: {
-                toast:
-                  "!bg-[var(--color-surface-2)] !border-[var(--color-border-strong)] !text-[var(--color-foreground)]",
-                description: "!text-[var(--color-muted)]",
-              },
-            }}
-          />
-        </TooltipProvider>
+    <html lang="en">
+      <body className="site-shell">
+        <SiteHeader />
+        <main className="site-main">{children}</main>
+        <SiteFooter />
       </body>
     </html>
   );
