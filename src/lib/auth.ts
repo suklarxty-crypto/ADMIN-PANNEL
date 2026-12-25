@@ -8,7 +8,7 @@ import {
   twoFactor,
 } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
-import { APIError } from "better-auth/api";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { eq } from "drizzle-orm";
 import { db } from "./db";
 import * as schema from "./schema";
@@ -198,10 +198,10 @@ const auth = betterAuth({
      * Server-side sign-in guards: password strength, registration domain,
      * per-identifier rate limits and the admin IP allowlist.
      */
-    before: async (context) => {
-      const path = (context as { path?: string }).path;
-      const headers = context.request?.headers;
-      const body = (context.body ?? {}) as {
+    before: createAuthMiddleware(async (ctx) => {
+      const path = ctx.path;
+      const headers = ctx.request?.headers ?? ctx.headers;
+      const body = (ctx.body ?? {}) as {
         email?: string;
         password?: string;
         newPassword?: string;
@@ -214,45 +214,33 @@ const auth = betterAuth({
         isCaptchaProtectedPath(path) &&
         turnstileServerConfig().mode === "missing"
       ) {
-        return {
-          error: {
-            status: 503,
-            message:
-              "Captcha is not configured on this deployment. Set TURNSTILE_SECRET_KEY and NEXT_PUBLIC_TURNSTILE_SITE_KEY.",
-          },
-        };
+        throw new APIError(503, {
+          message:
+            "Captcha is not configured on this deployment. Set TURNSTILE_SECRET_KEY and NEXT_PUBLIC_TURNSTILE_SITE_KEY.",
+        });
       }
 
       // Passwordless email sign-in would bypass the password step; only the
       // email verification and password reset OTP endpoints are supported.
       if (path === "/sign-in/email-otp" || path === "/forget-password/email-otp") {
-        return {
-          error: {
-            status: 403,
-            message:
-              "This sign-in method is disabled. Sign in with your password and email verification code.",
-          },
-        };
+        throw new APIError(403, {
+          message:
+            "This sign-in method is disabled. Sign in with your password and email verification code.",
+        });
       }
 
       if (path === "/two-factor/disable") {
-        return {
-          error: {
-            status: 403,
-            message:
-              "Two-factor authentication is mandatory and cannot be disabled. Contact the platform owner if you are locked out.",
-          },
-        };
+        throw new APIError(403, {
+          message:
+            "Two-factor authentication is mandatory and cannot be disabled. Contact the platform owner if you are locked out.",
+        });
       }
 
       if (path === "/email-otp/send-verification-otp") {
         if (body.type !== "email-verification") {
-          return {
-            error: {
-              status: 400,
-              message: "Unsupported verification code type.",
-            },
-          };
+          throw new APIError(400, {
+            message: "Unsupported verification code type.",
+          });
         }
       }
 
@@ -263,32 +251,24 @@ const auth = betterAuth({
           ? await checkRateLimit("auth:otp:send:email", email, 5, "minute")
           : { allowed: true };
         if (!perIp.allowed || !perEmail.allowed) {
-          return {
-            error: {
-              status: 429,
-              message:
-                "Too many verification code requests. Please wait a minute and try again.",
-            },
-          };
+          throw new APIError(429, {
+            message:
+              "Too many verification code requests. Please wait a minute and try again.",
+          });
         }
       }
 
       if (path === "/sign-up/email") {
         if (body.email && !isAllowedSignupEmail(body.email)) {
-          return {
-            error: {
-              status: 403,
-              message:
-                "Registration is limited to Gmail addresses. Use your @gmail.com address.",
-            },
-          };
+          throw new APIError(403, {
+            message:
+              "Registration is limited to Gmail addresses. Use your @gmail.com address.",
+          });
         }
         if (body.password) {
           const weakness = validatePasswordStrength(body.password);
           if (weakness) {
-            return {
-              error: { status: 422, message: weakness },
-            };
+            throw new APIError(422, { message: weakness });
           }
         }
         return;
@@ -299,9 +279,7 @@ const auth = betterAuth({
         if (password) {
           const weakness = validatePasswordStrength(password);
           if (weakness) {
-            return {
-              error: { status: 422, message: weakness },
-            };
+            throw new APIError(422, { message: weakness });
           }
         }
         return;
@@ -318,13 +296,10 @@ const auth = betterAuth({
         );
         const perIp = await checkRateLimit("auth:signin:ip", ip, 30, "minute");
         if (!perUser.allowed || !perIp.allowed) {
-          return {
-            error: {
-              status: 429,
-              message:
-                "Too many sign-in attempts. Please wait a minute and try again.",
-            },
-          };
+          throw new APIError(429, {
+            message:
+              "Too many sign-in attempts. Please wait a minute and try again.",
+          });
         }
 
         // Upgrade legacy customer/staff rows so the mandatory email OTP second
@@ -349,7 +324,7 @@ const auth = betterAuth({
 
         return;
       }
-    },
+    }),
     after: async (context) => {
       const hookPath = (context as { path?: string }).path;
       if (hookPath !== "/sign-in/email") return {};
