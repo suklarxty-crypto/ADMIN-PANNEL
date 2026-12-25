@@ -376,6 +376,53 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className="section" id="founder">
+        <div className="container-wide">
+          <Reveal>
+            <div className="founder-panel">
+              <div className="founder-identity">
+                <span className="founder-avatar" aria-hidden="true">
+                  A
+                </span>
+                <div>
+                  <p className="eyebrow">Founder</p>
+                  <h2 className="founder-name">ANSH AFT</h2>
+                  <p className="founder-role">Builder · Independent developer</p>
+                </div>
+              </div>
+
+              <div className="founder-copy">
+                <p>
+                  AFT VEHICLE INFO is designed, built and operated by ANSH AFT — an independent
+                  developer focused on privacy-first tools that do one job well. No dashboards, no
+                  upsells, no data trading: just a fast, honest vehicle lookup.
+                </p>
+                <div className="founder-links">
+                  <a
+                    href="https://github.com/anshaftofficial/anshaftofficial"
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="btn btn-primary btn-sm"
+                  >
+                    <GithubIcon size={15} />
+                    Visit GitHub
+                    <ArrowRight size={14} />
+                  </a>
+                  <span className="founder-chip">
+                    <Sparkles size={12} />
+                    Founded by ANSH AFT
+                  </span>
+                  <span className="founder-chip">
+                    <ShieldCheck size={12} />
+                    Privacy-first by design
+                  </span>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
       <section className="section section-tight">
         <div className="container-wide">
           <div className="cta-band">

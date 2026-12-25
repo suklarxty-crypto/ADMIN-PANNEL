@@ -49,14 +49,27 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
-  themeColor: "#f5f2e9",
-  colorScheme: "light",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#05080d" },
+    { media: "(prefers-color-scheme: light)", color: "#f2f7f2" },
+  ],
+  colorScheme: "dark light",
 };
+
+const themeScript = `(function(){try{var t=localStorage.getItem('aft-theme');document.documentElement.dataset.theme=t==='light'?'light':'dark';}catch(e){document.documentElement.dataset.theme='dark';}})();`;
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="site-shell">
+        <div className="site-backdrop" aria-hidden="true">
+          <span className="orb orb-1" />
+          <span className="orb orb-2" />
+          <span className="orb orb-3" />
+        </div>
         <SiteHeader />
         <main className="site-main">{children}</main>
         <SiteFooter />

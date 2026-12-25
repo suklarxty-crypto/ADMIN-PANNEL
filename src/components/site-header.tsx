@@ -15,6 +15,7 @@ import {
 
 import { Brand } from "@/components/logo";
 import { GithubIcon } from "@/components/github-icon";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { authClient } from "@/lib/auth-client";
 
 const links = [
@@ -108,6 +109,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="header-actions">
+          <ThemeToggle />
           <a
             className="icon-button"
             href="https://github.com/anshaftofficial/anshaftofficial"

@@ -98,6 +98,7 @@ function RowList({ rows }: { rows: Row[] }) {
 
 export function VehicleResult({ record, remaining, dailyLimit, cached, onReset }: Props) {
   const [copied, setCopied] = useState(false);
+  const [copiedDetails, setCopiedDetails] = useState(false);
 
   async function copyRegistration() {
     try {
@@ -169,6 +170,29 @@ export function VehicleResult({ record, remaining, dailyLimit, cached, onReset }
     { label: "Expired documents", value: record.expiredDocuments === null ? null : String(record.expiredDocuments), tone: record.expiredDocuments ? "value-danger" : undefined },
   ];
 
+  async function copyDetails() {
+    const sections: { heading: string; rows: Row[] }[] = [
+      { heading: "Vehicle identity", rows: identity },
+      { heading: "Registration & RTO", rows: registration },
+      { heading: "Engine & specification", rows: technical },
+      { heading: "Compliance", rows: compliance },
+    ];
+    const lines: string[] = [`AFT VEHICLE INFO — ${record.regNumber}`];
+    for (const section of sections) {
+      const values = section.rows.filter((row) => row.value);
+      if (!values.length) continue;
+      lines.push("", section.heading.toUpperCase());
+      for (const row of values) lines.push(`${row.label}: ${row.value}`);
+    }
+    try {
+      await navigator.clipboard.writeText(lines.join("\n"));
+      setCopiedDetails(true);
+      window.setTimeout(() => setCopiedDetails(false), 1800);
+    } catch {
+      setCopiedDetails(false);
+    }
+  }
+
   const title = [record.maker, record.model].filter(Boolean).join(" ") || record.vehicleClass || "Vehicle record";
 
   return (
@@ -202,6 +226,10 @@ export function VehicleResult({ record, remaining, dailyLimit, cached, onReset }
           <button type="button" className="copy-button" onClick={copyRegistration}>
             {copied ? <Check size={13} /> : <Clipboard size={13} />}
             {copied ? "Copied" : "Copy number"}
+          </button>
+          <button type="button" className="copy-button" onClick={() => void copyDetails()}>
+            {copiedDetails ? <Check size={13} /> : <Clipboard size={13} />}
+            {copiedDetails ? "Details copied" : "Copy details"}
           </button>
           <button type="button" className="copy-button" onClick={() => window.print()}>
             <Printer size={13} />
