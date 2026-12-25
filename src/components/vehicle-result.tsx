@@ -9,6 +9,7 @@ import {
   Clipboard,
   CloudOff,
   FileCheck2,
+  Fingerprint,
   Fuel,
   Gauge,
   MapPin,
@@ -137,10 +138,18 @@ export function VehicleResult({ record, remaining, dailyLimit, cached, onReset }
     { label: "RTO", value: record.rtoName },
     { label: "State", value: record.stateName ? `${record.stateName}${record.stateCode ? ` (${record.stateCode})` : ""}` : null },
     { label: "Ownership", value: record.ownership },
-    { label: "Owner name", value: record.ownerNameMasked },
+    { label: "Owner name", value: record.ownerName ?? record.ownerNameMasked },
+    { label: "Father name", value: record.fatherName },
+    { label: "Mobile", value: record.mobile, mono: true },
+    { label: "Owner serial", value: record.ownerSerial },
     { label: "Financier", value: record.financier },
     { label: "Vehicle age", value: record.vehicleAge },
     { label: "Record status", value: record.status, tone: valueTone(record.status) },
+  ];
+
+  const identifiers: Row[] = [
+    { label: "Chassis number", value: record.chassisNumber, mono: true },
+    { label: "Engine number", value: record.engineNumber, mono: true },
   ];
 
   const technical: Row[] = [
@@ -174,6 +183,7 @@ export function VehicleResult({ record, remaining, dailyLimit, cached, onReset }
     const sections: { heading: string; rows: Row[] }[] = [
       { heading: "Vehicle identity", rows: identity },
       { heading: "Registration & RTO", rows: registration },
+      { heading: "Vehicle identifiers", rows: identifiers },
       { heading: "Engine & specification", rows: technical },
       { heading: "Compliance", rows: compliance },
     ];
@@ -267,6 +277,14 @@ export function VehicleResult({ record, remaining, dailyLimit, cached, onReset }
 
         <section className="detail-section">
           <h3 className="detail-title">
+            <Fingerprint size={13} />
+            Vehicle identifiers
+          </h3>
+          <RowList rows={identifiers} />
+        </section>
+
+        <section className="detail-section">
+          <h3 className="detail-title">
             <Fuel size={13} />
             Engine &amp; specification
           </h3>
@@ -317,9 +335,9 @@ export function VehicleResult({ record, remaining, dailyLimit, cached, onReset }
 
       <footer className="result-foot">
         <p>
-          <strong>Privacy note:</strong> the owner name is shown in partially masked form. Chassis
-          number, engine number, contact details and full addresses are never shown. This
-          independent service is not a government record and makes no official claim.
+          <strong>Data note:</strong> the fields shown are exactly what the source registry API
+          returns (some values may already be partially masked upstream). This independent service
+          is not a government record and makes no official claim.
         </p>
         <p style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" }}>
           <Sparkles size={11} />

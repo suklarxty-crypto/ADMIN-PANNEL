@@ -6,7 +6,6 @@ import {
   CarFront,
   Check,
   ClipboardCheck,
-  EyeOff,
   FileText,
   Fuel,
   Gauge,
@@ -50,7 +49,7 @@ const steps = [
   },
   {
     title: "Read the details",
-    copy: "Get a clear, mobile-friendly record card with the fields that matter. Sensitive identifiers stay masked.",
+    copy: "Get a clear, mobile-friendly record card with the full set of fields returned by the registry source.",
   },
 ];
 
@@ -72,8 +71,8 @@ const faqs = [
     a: "No. AFT VEHICLE INFO is focused only on registration information. Challan checking, challan history, fine amounts and payment services have been intentionally removed.",
   },
   {
-    q: "Why do some details look masked?",
-    a: "The owner name is shown in partially masked form for privacy. Chassis number, engine number, contact details and full addresses are never shown. The lookup is designed to answer questions about the vehicle, not to expose personal information.",
+    q: "Can some values still appear partially masked?",
+    a: "Yes. The result card shows every field the source registry API returns, including chassis number, engine number and owner details. Some values may already be partially masked by the upstream source itself — we display exactly what it provides and never invent data.",
   },
   {
     q: "Does it work on my phone or tablet?",
@@ -105,8 +104,8 @@ export default function HomePage() {
                   100% free
                 </span>
                 <span className="pill">
-                  <EyeOff size={13} />
-                  Privacy-first
+                  <ShieldCheck size={13} />
+                  Registry data
                 </span>
                 <span className="pill">
                   <Timer size={13} />
@@ -133,7 +132,7 @@ export default function HomePage() {
                     <span className="plate plate-small">XX 00 XX 0000</span>
                     <span className="pill pill-dark">
                       <ShieldCheck size={12} />
-                      Masked
+                      Live
                     </span>
                   </div>
                   <dl className="dossier-rows">
@@ -184,9 +183,9 @@ export default function HomePage() {
                 copy: "Sign in with your email once, then run lookups. No payment or dashboard.",
               },
               {
-                icon: EyeOff,
-                title: "Privacy-masked",
-                copy: "Owner name stays partially masked; chassis, engine and contact details are never shown.",
+                icon: ShieldCheck,
+                title: "Full registry details",
+                copy: "Chassis, engine and owner details exactly as the source registry returns them — nothing hidden.",
               },
               {
                 icon: Smartphone,
@@ -279,7 +278,7 @@ export default function HomePage() {
                     ["Server-held API credentials", "The upstream key is read only on the server and is never included in page source or client bundles."],
                     ["Request tokens & replay checks", "Short-lived tokens are issued for each lookup and consumed once."],
                     ["Measured fair-use limits", "Per-session and per-network limits protect capacity while keeping normal browsing comfortable."],
-                    ["Filtered responses", "Only vehicle-level fields are returned. Chassis and engine numbers, contact details and addresses are excluded."],
+                    ["Validated responses", "Every field shown comes straight from the registry source, including chassis, engine and owner details where the source provides them."],
                   ].map(([title, copy]) => (
                     <div className="security-item" key={title}>
                       <span className="security-check">

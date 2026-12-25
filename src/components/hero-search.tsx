@@ -55,7 +55,7 @@ export function HeroSearch() {
       {error ? <p className="search-error">{error}</p> : null}
       <p className="search-note">
         <span aria-hidden="true">✦</span>
-        Free to use. Email sign-in required, no CAPTCHA. Owner name stays partially masked.
+        Free to use. Email sign-in required, no CAPTCHA. Full registry details as returned by the source.
       </p>
     </div>
   );

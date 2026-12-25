@@ -71,20 +71,18 @@ export default function PrivacyPage() {
 
           <h2>3. What we do not collect</h2>
           <ul>
-            <li>No phone number, postal address or payment details — there is nothing to buy.</li>
+            <li>No phone number, postal address or payment details for your account — there is nothing to buy.</li>
             <li>No Aadhaar number or other government ID number.</li>
-            <li>No unmasked owner name in public results.</li>
-            <li>No chassis number, engine number, contact details or full addresses in results.</li>
             <li>No CAPTCHA or advertising identifiers. There is no CAPTCHA on this service.</li>
           </ul>
 
           <h2>4. Vehicle data</h2>
           <p>
             Registration data is retrieved from an authorised vehicle information provider
-            configured on our server. Results are presented as returned. We do not invent, estimate
-            or fill in missing vehicle fields. The owner name is partially masked before it reaches
-            your browser. Chassis number, engine number, contact details and full addresses are
-            never shown.
+            configured on our server. Results are presented as returned, including chassis number,
+            engine number and owner details where the source provides them; some values may already
+            be partially masked by the upstream source. We do not invent, estimate
+            or fill in missing vehicle fields.
             Aadhaar numbers are not requested, stored or displayed.
           </p>
 
@@ -124,8 +122,8 @@ export default function PrivacyPage() {
           <p>
             You can sign out at any time to clear your authentication cookie, and you can clear
             cookies through your browser settings. To remove your account and stored name/email,
-            use the contact link below. Vehicle lookups require an account, but sensitive vehicle
-            fields remain masked even after you sign in.
+            use the contact link below. Vehicle lookups require an account; results show the fields
+            returned by the source registry API.
           </p>
 
           <h2>10. Changes</h2>

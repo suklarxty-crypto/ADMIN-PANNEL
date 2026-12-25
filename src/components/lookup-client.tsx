@@ -398,25 +398,25 @@ export function LookupClient() {
             </li>
             <li>
               <Check size={13} style={{ marginTop: 2, color: "var(--color-good)" }} />
-              Partially masked owner name
+              Full owner name when provided
             </li>
           </ul>
         </div>
 
         <div className="card lookup-panel">
-          <h2>Privacy handling</h2>
+          <h2>Data handling</h2>
           <ul>
             <li>
               <ShieldCheck size={13} style={{ marginTop: 2, color: "var(--color-forest)" }} />
-              Owner name is shown in partially masked form
+              Owner name shown in full when the source provides it
             </li>
             <li>
               <ShieldCheck size={13} style={{ marginTop: 2, color: "var(--color-forest)" }} />
-              Chassis and engine numbers are never shown
+              Chassis and engine numbers shown as returned by the source
             </li>
             <li>
               <ShieldCheck size={13} style={{ marginTop: 2, color: "var(--color-forest)" }} />
-              Engine number, contact details and full addresses are withheld
+              Contact details and addresses shown where available
             </li>
           </ul>
         </div>

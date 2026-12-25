@@ -10,9 +10,9 @@ An independent, free Indian vehicle registration lookup platform.
 
 - Registration-number validation and a clean, formatted vehicle record card.
 - Email + password accounts (Better Auth). `/lookup` and both lookup APIs require sign-in.
-- Sensitive registry fields are filtered on the server: the owner name is shown in partially
-  masked form. Chassis number, engine number, father name, mobile number and address are never
-  exposed. No Aadhaar data is requested, stored or displayed.
+- Registry fields are returned as provided by the source: results include chassis number, engine
+  number, owner name, father name, mobile and other details where available. Some values may
+  already be partially masked by the upstream source. No Aadhaar data is requested, stored or displayed.
 - Daily fair-use quota, per-IP/per-session rate limits, CSRF checks, one-time request tokens and
   origin checks on the lookup API.
 - Responsive marketing pages, accessible loading / empty / error states, robots and sitemap.
@@ -156,8 +156,8 @@ database/schema or baseline the migration deliberately instead of applying confl
   layout and both lookup APIs verify the session on the server.
 - Server-only secrets (`DATABASE_URL`, `BETTER_AUTH_SECRET`, `SESSION_SECRET`, `VEHICLE_API_KEY`)
   are never exposed through `NEXT_PUBLIC_*` variables or client bundles.
-- Upstream responses are validated and filtered. The owner name is partially masked before it
-  reaches the browser; chassis number, engine number, contact details and address are dropped.
+- Upstream responses are validated and mapped. All fields the source returns (chassis number,
+  engine number, owner and contact details) are passed through to the browser as provided.
 - CSRF token + one-time, short-lived request token for every lookup, plus origin checks.
 - Per-session and per-IP minute limits, daily quotas, concurrency caps and temporary abuse blocks.
 - Security headers (CSP, HSTS, nosniff, referrer policy, permissions policy) are set in

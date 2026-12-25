@@ -26,7 +26,13 @@ export type VehicleRecord = {
   registrationDate: string | null;
   registrationYear: string | null;
   ownership: string | null;
+  ownerName: string | null;
   ownerNameMasked: string | null;
+  fatherName: string | null;
+  mobile: string | null;
+  ownerSerial: string | null;
+  chassisNumber: string | null;
+  engineNumber: string | null;
   vehicleAge: string | null;
   rtoCode: string | null;
   rtoName: string | null;
@@ -186,7 +192,13 @@ function mapRecord(upstream: Upstream, reg: string): VehicleRecord {
     registrationDate: dateText(upstream.registration_date),
     registrationYear: scalar(upstream.registration_year, 10),
     ownership: text(upstream.ownership),
+    ownerName: text(upstream.owner_name, 120),
     ownerNameMasked: maskName(upstream.owner_name) ?? text(upstream.owner_name_masked, 120),
+    fatherName: text(upstream.father_name, 120),
+    mobile: text(upstream.mobile, 20),
+    ownerSerial: scalar(upstream.owner_serial, 10),
+    chassisNumber: text(upstream.chassis_number, 40),
+    engineNumber: text(upstream.engine_number, 40),
     vehicleAge: text(upstream.vehicle_age, 80),
     rtoCode: text(upstream.rto_code, 30),
     rtoName: text(upstream.rto_name),

@@ -125,8 +125,8 @@ export default function AboutPage() {
               },
               {
                 icon: LockKeyhole,
-                title: "Privacy by default",
-                copy: "The owner name is partially masked, and chassis number, engine number, contact details and full addresses are never shown. We do not sell data, run ad trackers or build an advertising profile.",
+                title: "Full transparency",
+                copy: "The result card shows every field the source registry returns — chassis, engine and owner details included. We do not sell data, run ad trackers or build an advertising profile.",
               },
               {
                 icon: ShieldCheck,
