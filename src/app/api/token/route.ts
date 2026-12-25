@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 
+import { auth } from "@/lib/auth";
 import { clientIp, json } from "@/lib/http";
 import { dailyLimit } from "@/lib/config";
 import { clientScope, dailyKey, hit, peek } from "@/lib/rate-limit";
@@ -15,6 +16,14 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
+  const accountSession = await auth.api.getSession({ headers: req.headers });
+  if (!accountSession) {
+    return json(
+      { ok: false, error: "Sign in to start a vehicle lookup.", code: "auth_required" },
+      { status: 401 },
+    );
+  }
+
   const ip = clientIp(req);
   const limit = hit(`token:${clientScope(ip)}`, 40, 60_000);
   if (!limit.ok) {

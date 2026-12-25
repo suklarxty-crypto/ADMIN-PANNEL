@@ -53,7 +53,7 @@ export function SiteFooter() {
                 }}
               >
                 <ShieldCheck size={13} />
-                No account required
+                Email sign-in only
               </span>
             </div>
           </div>

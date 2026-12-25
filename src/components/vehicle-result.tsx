@@ -136,6 +136,7 @@ export function VehicleResult({ record, remaining, dailyLimit, cached, onReset }
     { label: "RTO", value: record.rtoName },
     { label: "State", value: record.stateName ? `${record.stateName}${record.stateCode ? ` (${record.stateCode})` : ""}` : null },
     { label: "Ownership", value: record.ownership },
+    { label: "Owner name", value: record.ownerNameMasked, mono: true },
     { label: "Vehicle age", value: record.vehicleAge },
     { label: "Record status", value: record.status, tone: valueTone(record.status) },
   ];
@@ -145,6 +146,8 @@ export function VehicleResult({ record, remaining, dailyLimit, cached, onReset }
     { label: "Cubic capacity", value: record.cubicCapacity ? `${record.cubicCapacity} cc` : null },
     { label: "Cylinders", value: record.cylinders },
     { label: "Fuel norms", value: record.fuelNorms },
+    { label: "Unladen weight", value: record.unladenWeight ? `${record.unladenWeight} kg` : null },
+    { label: "Chassis number", value: record.chassisNumberMasked, mono: true },
     { label: "Commercial use", value: record.isCommercial === null ? null : record.isCommercial ? "Yes" : "No", tone: valueTone(record.isCommercial) },
     { label: "Hypothecation", value: record.hypothecation === null ? null : record.hypothecation ? "Yes" : "No" },
     { label: "Blacklisted", value: record.blacklisted === null ? null : record.blacklisted ? "Yes — flagged" : "No", tone: valueTone(record.blacklisted) },
@@ -270,9 +273,9 @@ export function VehicleResult({ record, remaining, dailyLimit, cached, onReset }
 
       <footer className="result-foot">
         <p>
-          <strong>Privacy note:</strong> owner name, chassis number, engine number, contact details
-          and full addresses are intentionally withheld. This independent service is not a
-          government record and makes no official claim.
+          <strong>Privacy note:</strong> owner name and chassis number are shown only in masked
+          form. Engine number, contact details and full addresses are never returned. This
+          independent service is not a government record and makes no official claim.
         </p>
         <p style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" }}>
           <Sparkles size={11} />

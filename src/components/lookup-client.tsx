@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   AlertCircle,
   ArrowRight,
@@ -68,6 +68,7 @@ function SkeletonResult() {
 }
 
 export function LookupClient() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const initial = searchParams.get("reg") ?? "";
 
@@ -182,11 +183,15 @@ export function LookupClient() {
               "We could not reach the lookup service. Check your connection and try again.",
               "network_error",
             );
+      if (failure.code === "auth_required") {
+        router.replace(`/auth/sign-in?redirectTo=${encodeURIComponent(`/lookup?reg=${reg}`)}`);
+        return;
+      }
       setState("error");
       setError(failure.message);
       setErrorCode(failure.code);
     }
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     const candidate = normaliseRegistration(searchParams.get("reg"));
@@ -391,23 +396,27 @@ export function LookupClient() {
               <Check size={13} style={{ marginTop: 2, color: "var(--color-good)" }} />
               Status, ownership and vehicle age
             </li>
+            <li>
+              <Check size={13} style={{ marginTop: 2, color: "var(--color-good)" }} />
+              Masked owner name and chassis number
+            </li>
           </ul>
         </div>
 
         <div className="card lookup-panel">
-          <h2>Kept private</h2>
+          <h2>Privacy handling</h2>
           <ul>
             <li>
               <ShieldCheck size={13} style={{ marginTop: 2, color: "var(--color-forest)" }} />
-              Owner name and contact details
+              Owner name is shown only in masked form
             </li>
             <li>
               <ShieldCheck size={13} style={{ marginTop: 2, color: "var(--color-forest)" }} />
-              Chassis and engine identifiers
+              Chassis number is shown only in masked form
             </li>
             <li>
               <ShieldCheck size={13} style={{ marginTop: 2, color: "var(--color-forest)" }} />
-              Full addresses and personal data
+              Engine number, contact details and full addresses are withheld
             </li>
           </ul>
         </div>

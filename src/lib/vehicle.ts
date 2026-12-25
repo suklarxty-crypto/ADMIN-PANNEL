@@ -19,11 +19,14 @@ export type VehicleRecord = {
   registrationDate: string | null;
   registrationYear: string | null;
   ownership: string | null;
+  ownerNameMasked: string | null;
   vehicleAge: string | null;
   rtoCode: string | null;
   rtoName: string | null;
   stateName: string | null;
   stateCode: string | null;
+  unladenWeight: string | null;
+  chassisNumberMasked: string | null;
   status: string | null;
   statusTone: "good" | "warn" | "danger" | "neutral";
   isCommercial: boolean | null;
@@ -98,6 +101,29 @@ function dateText(value: unknown): string | null {
   return raw;
 }
 
+function maskName(value: unknown): string | null {
+  const raw = text(value, 120);
+  if (!raw) return null;
+  const parts = raw.split(" ").filter(Boolean).slice(0, 4);
+  if (parts.length === 0) return null;
+  return parts
+    .map((part) => {
+      const letters = part.replace(/[^A-Za-z]/g, "");
+      if (!letters) return "*";
+      const stars = "*".repeat(Math.min(4, Math.max(1, letters.length - 1)));
+      return `${letters[0].toUpperCase()}${stars}`;
+    })
+    .join(" ");
+}
+
+function maskChassis(value: unknown): string | null {
+  const raw = text(value, 40)?.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+  if (!raw) return null;
+  if (raw.length <= 4) return "*".repeat(Math.max(4, raw.length));
+  const hidden = "*".repeat(Math.min(8, Math.max(4, raw.length - 4)));
+  return `${hidden}${raw.slice(-4)}`;
+}
+
 function toneFor(upstream: Upstream): VehicleRecord["statusTone"] {
   const status = `${text(upstream.status) ?? ""}`.toLowerCase();
   if (upstream.blacklisted === true) return "danger";
@@ -129,11 +155,14 @@ function mapRecord(upstream: Upstream, reg: string): VehicleRecord {
     registrationDate: dateText(upstream.registration_date),
     registrationYear: scalar(upstream.registration_year, 10),
     ownership: text(upstream.ownership),
+    ownerNameMasked: maskName(upstream.owner_name_masked ?? upstream.owner_name),
     vehicleAge: text(upstream.vehicle_age, 80),
     rtoCode: text(upstream.rto_code, 30),
     rtoName: text(upstream.rto_name),
     stateName: text(upstream.state_name),
     stateCode: text(upstream.state_code, 10),
+    unladenWeight: scalar(upstream.unladen_weight_kg, 20),
+    chassisNumberMasked: maskChassis(upstream.chassis_number),
     status: text(upstream.status, 80),
     statusTone: toneFor(upstream),
     isCommercial: bool(upstream.is_commercial),

@@ -34,8 +34,8 @@ export default function LookupPage() {
           <h1 className="display">Check a registration.</h1>
           <p className="lead">
             One number is all you need. We verify the format, protect the request and return a
-            clean record card. Free, account-free and limited only by a generous daily fair-use
-            allowance.
+            clean record card. Free, email sign-in required and limited only by a generous daily
+            fair-use allowance.
           </p>
         </div>
       </section>

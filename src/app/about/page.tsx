@@ -33,8 +33,8 @@ export default function AboutPage() {
           </h1>
           <p style={{ marginTop: 18, maxWidth: "62ch", fontSize: 15, lineHeight: 1.75, color: "var(--color-ink-soft)" }}>
             AFT VEHICLE INFO is an independent vehicle information platform for India. It exists to
-            make one job simple: reading the registration details of a vehicle without an account,
-            a paywall, a CAPTCHA or a detour into unrelated services.
+            make one job simple: reading the registration details of a vehicle with a quick email
+            sign-in, without a paywall, a CAPTCHA or a detour into unrelated services.
           </p>
         </div>
       </section>
@@ -126,7 +126,7 @@ export default function AboutPage() {
               {
                 icon: LockKeyhole,
                 title: "Privacy by default",
-                copy: "Sensitive vehicle identifiers and personal details are filtered out. We do not sell data, run ad trackers or build a profile of you.",
+                copy: "Owner name and chassis number are masked, and engine number, contact details and full addresses are withheld. We do not sell data, run ad trackers or build an advertising profile.",
               },
               {
                 icon: ShieldCheck,
@@ -168,7 +168,7 @@ export default function AboutPage() {
           <div className="cta-band">
             <div>
               <h2 className="display">Try the lookup.</h2>
-              <p>One registration number. No sign-up and no upsell.</p>
+              <p>One registration number. Email sign-in and no upsell.</p>
             </div>
             <div>
               <Link href="/lookup" className="btn btn-accent">

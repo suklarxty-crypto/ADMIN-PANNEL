@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 
+import { auth } from "@/lib/auth";
 import { dailyLimit } from "@/lib/config";
 import {
   clientIp,
@@ -41,6 +42,14 @@ export async function POST(req: NextRequest) {
     return json(
       { ok: false, error: "This request could not be verified.", code: "origin_rejected" },
       { status: 403, headers },
+    );
+  }
+
+  const accountSession = await auth.api.getSession({ headers: req.headers });
+  if (!accountSession) {
+    return json(
+      { ok: false, error: "Sign in to check a vehicle.", code: "auth_required" },
+      { status: 401, headers },
     );
   }
 

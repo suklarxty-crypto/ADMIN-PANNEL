@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     template: "%s · AFT VEHICLE INFO",
   },
   description:
-    "Look up Indian vehicle registration details for free. Manufacturer, model, fuel type, RTO, registration date, status and compliance information — no account, no CAPTCHA.",
+    "Look up Indian vehicle registration details for free. Manufacturer, model, fuel type, RTO, registration date, status and compliance information — email sign-in, no CAPTCHA.",
   applicationName: "AFT VEHICLE INFO",
   authors: [{ name: "ANSH AFT", url: "https://github.com/anshaftofficial/anshaftofficial" }],
   creator: "ANSH AFT",

@@ -27,10 +27,11 @@ export default function TermsPage() {
 
           <h2>1. The service</h2>
           <p>
-            The service allows visitors to look up registration details of Indian vehicles through
-            an authorised information provider. It is provided free of charge and does not require
-            an account. Only vehicle registration information is offered. Challan checking, challan
-            history, fine information and payment services are not part of the service.
+            The service allows users to look up registration details of Indian vehicles through an
+            authorised information provider. Vehicle lookup requires a free account created with
+            your email address. An account is provided free of charge. Only vehicle registration
+            information is offered. Challan checking, challan history, fine information and payment
+            services are not part of the service.
           </p>
 
           <h2>2. Free access</h2>
@@ -72,8 +73,10 @@ export default function TermsPage() {
 
           <h2>6. Privacy</h2>
           <p>
-            The service uses an essential signed session cookie and temporary server-side request
-            controls. Sensitive fields are filtered from results. Details are described in the{" "}
+            The service uses an essential authentication cookie for your account and a signed
+            lookup session cookie for temporary request controls. Owner name and chassis number are
+            masked in results, and engine number, contact details and full addresses are withheld.
+            Aadhaar numbers are not collected or displayed. Details are described in the{" "}
             <Link href="/privacy">Privacy policy</Link>.
           </p>
 

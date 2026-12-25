@@ -57,11 +57,11 @@ const steps = [
 const faqs = [
   {
     q: "Is AFT VEHICLE INFO really free?",
-    a: "Yes. Vehicle lookup is free for everyone. There are no subscriptions, paid plans, premium reports, account requirements or CAPTCHA walls. A generous daily fair-use limit keeps the service available for normal visitors.",
+    a: "Yes. Vehicle lookup is free. There are no subscriptions, paid plans, premium reports or CAPTCHA walls. You only need a free email account to sign in, and a generous daily fair-use limit keeps the service available for normal visitors.",
   },
   {
     q: "Do I need to create an account?",
-    a: "No. A lightweight, signed session cookie is issued automatically so we can apply fair-use limits and protect the lookup service. It contains no personal profile and expires after 30 days.",
+    a: "You need an email sign-in for vehicle lookups. Your account only stores your name and email for login, and a signed cookie keeps you signed in. Fair-use limits protect the lookup service.",
   },
   {
     q: "Where does the information come from?",
@@ -73,7 +73,7 @@ const faqs = [
   },
   {
     q: "Why do some details look masked?",
-    a: "We deliberately keep owner names, chassis numbers, engine numbers and other sensitive identifiers out of the public response. The lookup is designed to answer questions about the vehicle, not to expose personal information.",
+    a: "Owner name and chassis number are returned only in masked form. Engine number, contact details and full addresses are never returned. The lookup is designed to answer questions about the vehicle, not to expose personal information.",
   },
   {
     q: "Does it work on my phone or tablet?",
@@ -96,7 +96,7 @@ export default function HomePage() {
               </h1>
               <p className="hero-lead">
                 A clean, free way to read Indian vehicle registration details — maker, model,
-                fuel, RTO, status and compliance. No account, no challans, no noise.
+                fuel, RTO, status and compliance. Email sign-in, no challans, no noise.
               </p>
 
               <div className="hero-badges">
@@ -180,13 +180,13 @@ export default function HomePage() {
               },
               {
                 icon: UserRoundCheck,
-                title: "No account",
-                copy: "Open the page, run a lookup. No registration flow to complete.",
+                title: "Email sign-in",
+                copy: "Sign in with your email once, then run lookups. No payment or dashboard.",
               },
               {
                 icon: EyeOff,
-                title: "No oversharing",
-                copy: "Sensitive identifiers are filtered out before anything reaches you.",
+                title: "Privacy-masked",
+                copy: "Owner name and chassis number stay masked; engine number and contacts are withheld.",
               },
               {
                 icon: Smartphone,
@@ -382,8 +382,8 @@ export default function HomePage() {
             <div>
               <h2 className="display">Ready when you are.</h2>
               <p>
-                Run a free vehicle lookup now. No sign-up, no CAPTCHA, no challan detour — just the
-                registration details you came for.
+                Sign in with email, run a free vehicle lookup now, and skip the CAPTCHA and challan
+                detour — just the registration details you came for.
               </p>
             </div>
             <div>
