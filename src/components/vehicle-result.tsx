@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import {
+  AlertTriangle,
   BadgeCheck,
   CalendarDays,
   Check,
@@ -13,7 +14,6 @@ import {
   MapPin,
   Printer,
   Search,
-  ShieldCheck,
   Sparkles,
 } from "lucide-react";
 
@@ -136,7 +136,8 @@ export function VehicleResult({ record, remaining, dailyLimit, cached, onReset }
     { label: "RTO", value: record.rtoName },
     { label: "State", value: record.stateName ? `${record.stateName}${record.stateCode ? ` (${record.stateCode})` : ""}` : null },
     { label: "Ownership", value: record.ownership },
-    { label: "Owner name", value: record.ownerNameMasked, mono: true },
+    { label: "Owner name", value: record.ownerNameMasked },
+    { label: "Financier", value: record.financier },
     { label: "Vehicle age", value: record.vehicleAge },
     { label: "Record status", value: record.status, tone: valueTone(record.status) },
   ];
@@ -147,7 +148,6 @@ export function VehicleResult({ record, remaining, dailyLimit, cached, onReset }
     { label: "Cylinders", value: record.cylinders },
     { label: "Fuel norms", value: record.fuelNorms },
     { label: "Unladen weight", value: record.unladenWeight ? `${record.unladenWeight} kg` : null },
-    { label: "Chassis number", value: record.chassisNumberMasked, mono: true },
     { label: "Commercial use", value: record.isCommercial === null ? null : record.isCommercial ? "Yes" : "No", tone: valueTone(record.isCommercial) },
     { label: "Hypothecation", value: record.hypothecation === null ? null : record.hypothecation ? "Yes" : "No" },
     { label: "Blacklisted", value: record.blacklisted === null ? null : record.blacklisted ? "Yes — flagged" : "No", tone: valueTone(record.blacklisted) },
@@ -159,11 +159,14 @@ export function VehicleResult({ record, remaining, dailyLimit, cached, onReset }
     { label: "Fitness valid to", value: formatDate(record.fitnessUpto) },
     { label: "Insurance", value: record.insuranceStatus, tone: valueTone(record.insuranceStatus) },
     { label: "Insurer", value: record.insuranceCompany },
+    { label: "Policy number", value: record.insuranceNo, mono: true },
     { label: "Policy valid to", value: formatDate(record.insuranceUpto) },
     { label: "Road tax", value: record.taxStatus, tone: valueTone(record.taxStatus) },
     { label: "Tax valid to", value: formatDate(record.taxUpto) },
     { label: "PUC", value: record.pucStatus ?? (record.pucExpired === false && record.pucUpto ? "Valid" : null), tone: valueTone(record.pucStatus) },
+    { label: "PUC number", value: record.pucNo, mono: true },
     { label: "PUC valid to", value: formatDate(record.pucUpto) },
+    { label: "Expired documents", value: record.expiredDocuments === null ? null : String(record.expiredDocuments), tone: record.expiredDocuments ? "value-danger" : undefined },
   ];
 
   const title = [record.maker, record.model].filter(Boolean).join(" ") || record.vehicleClass || "Vehicle record";
@@ -192,12 +195,6 @@ export function VehicleResult({ record, remaining, dailyLimit, cached, onReset }
               <BadgeCheck size={13} />
               Registry response
             </span>
-            {record.masked ? (
-              <span className="pill">
-                <ShieldCheck size={13} />
-                Identifiers masked
-              </span>
-            ) : null}
           </div>
         </div>
 
@@ -264,17 +261,36 @@ export function VehicleResult({ record, remaining, dailyLimit, cached, onReset }
           <RowList
             rows={[
               { label: "Lookups left today", value: `${remaining.toLocaleString("en-IN")} of ${dailyLimit.toLocaleString("en-IN")}` },
+              { label: "Data source", value: record.dataOrigin },
               { label: "Data fetched", value: formatDateTime(record.fetchedAt) },
               { label: "Source updated", value: formatDateTime(record.dataUpdatedAt) },
             ]}
           />
         </section>
+
+        {record.alerts.length > 0 ? (
+          <section className="detail-section">
+            <h3 className="detail-title">
+              <AlertTriangle size={13} />
+              Alerts
+            </h3>
+            <ul className="alert-list">
+              {record.alerts.map((alert, index) => (
+                <li className={`alert-item ${alert.kind ? `alert-${alert.kind}` : ""}`.trim()} key={`${alert.title}-${index}`}>
+                  <span className="alert-title">{alert.title}</span>
+                  {alert.detail ? <span className="alert-detail">{alert.detail}</span> : null}
+                  {alert.actionLabel ? <span className="alert-action">{alert.actionLabel}</span> : null}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
       </div>
 
       <footer className="result-foot">
         <p>
-          <strong>Privacy note:</strong> owner name and chassis number are shown only in masked
-          form. Engine number, contact details and full addresses are never returned. This
+          <strong>Privacy note:</strong> the owner name is shown in partially masked form. Chassis
+          number, engine number, contact details and full addresses are never shown. This
           independent service is not a government record and makes no official claim.
         </p>
         <p style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" }}>

@@ -73,7 +73,7 @@ const faqs = [
   },
   {
     q: "Why do some details look masked?",
-    a: "Owner name and chassis number are returned only in masked form. Engine number, contact details and full addresses are never returned. The lookup is designed to answer questions about the vehicle, not to expose personal information.",
+    a: "The owner name is shown in partially masked form for privacy. Chassis number, engine number, contact details and full addresses are never shown. The lookup is designed to answer questions about the vehicle, not to expose personal information.",
   },
   {
     q: "Does it work on my phone or tablet?",
@@ -186,7 +186,7 @@ export default function HomePage() {
               {
                 icon: EyeOff,
                 title: "Privacy-masked",
-                copy: "Owner name and chassis number stay masked; engine number and contacts are withheld.",
+                copy: "Owner name stays partially masked; chassis, engine and contact details are never shown.",
               },
               {
                 icon: Smartphone,
@@ -279,7 +279,7 @@ export default function HomePage() {
                     ["Server-held API credentials", "The upstream key is read only on the server and is never included in page source or client bundles."],
                     ["Request tokens & replay checks", "Short-lived tokens are issued for each lookup and consumed once."],
                     ["Measured fair-use limits", "Per-session and per-network limits protect capacity while keeping normal browsing comfortable."],
-                    ["Filtered responses", "Only vehicle-level fields are returned. Owner, chassis, engine and contact data are excluded."],
+                    ["Filtered responses", "Only vehicle-level fields are returned. Chassis and engine numbers, contact details and addresses are excluded."],
                   ].map(([title, copy]) => (
                     <div className="security-item" key={title}>
                       <span className="security-check">

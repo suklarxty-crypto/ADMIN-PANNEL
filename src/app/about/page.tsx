@@ -126,7 +126,7 @@ export default function AboutPage() {
               {
                 icon: LockKeyhole,
                 title: "Privacy by default",
-                copy: "Owner name and chassis number are masked, and engine number, contact details and full addresses are withheld. We do not sell data, run ad trackers or build an advertising profile.",
+                copy: "The owner name is partially masked, and chassis number, engine number, contact details and full addresses are never shown. We do not sell data, run ad trackers or build an advertising profile.",
               },
               {
                 icon: ShieldCheck,

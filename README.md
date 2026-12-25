@@ -10,8 +10,8 @@ An independent, free Indian vehicle registration lookup platform.
 
 - Registration-number validation and a clean, formatted vehicle record card.
 - Email + password accounts (Better Auth). `/lookup` and both lookup APIs require sign-in.
-- Sensitive registry fields are masked on the server: only a masked owner name and a masked
-  chassis number are shown. Engine number, father name, mobile number and address are never
+- Sensitive registry fields are filtered on the server: the owner name is shown in partially
+  masked form. Chassis number, engine number, father name, mobile number and address are never
   exposed. No Aadhaar data is requested, stored or displayed.
 - Daily fair-use quota, per-IP/per-session rate limits, CSRF checks, one-time request tokens and
   origin checks on the lookup API.
@@ -156,8 +156,8 @@ database/schema or baseline the migration deliberately instead of applying confl
   layout and both lookup APIs verify the session on the server.
 - Server-only secrets (`DATABASE_URL`, `BETTER_AUTH_SECRET`, `SESSION_SECRET`, `VEHICLE_API_KEY`)
   are never exposed through `NEXT_PUBLIC_*` variables or client bundles.
-- Upstream responses are validated and filtered. Owner name and chassis number are masked before
-  they reach the browser; engine number, contact details and address are dropped.
+- Upstream responses are validated and filtered. The owner name is partially masked before it
+  reaches the browser; chassis number, engine number, contact details and address are dropped.
 - CSRF token + one-time, short-lived request token for every lookup, plus origin checks.
 - Per-session and per-IP minute limits, daily quotas, concurrency caps and temporary abuse blocks.
 - Security headers (CSP, HSTS, nosniff, referrer policy, permissions policy) are set in

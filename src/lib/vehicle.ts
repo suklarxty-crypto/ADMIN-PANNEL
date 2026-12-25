@@ -2,6 +2,13 @@ import { normaliseRegistration } from "@/lib/registration";
 
 export { normaliseRegistration };
 
+export type VehicleAlert = {
+  title: string;
+  detail: string | null;
+  actionLabel: string | null;
+  kind: string | null;
+};
+
 export type VehicleRecord = {
   regNumber: string;
   maker: string | null;
@@ -26,24 +33,29 @@ export type VehicleRecord = {
   stateName: string | null;
   stateCode: string | null;
   unladenWeight: string | null;
-  chassisNumberMasked: string | null;
   status: string | null;
   statusTone: "good" | "warn" | "danger" | "neutral";
   isCommercial: boolean | null;
   blacklisted: boolean | null;
   hypothecation: boolean | null;
   nocIssued: boolean | null;
+  financier: string | null;
   fitnessStatus: string | null;
   fitnessUpto: string | null;
   insuranceCompany: string | null;
+  insuranceNo: string | null;
   insuranceStatus: string | null;
   insuranceUpto: string | null;
   insuranceExpired: boolean | null;
   taxStatus: string | null;
   taxUpto: string | null;
   pucStatus: string | null;
+  pucNo: string | null;
   pucUpto: string | null;
   pucExpired: boolean | null;
+  expiredDocuments: number | null;
+  alerts: VehicleAlert[];
+  dataOrigin: string | null;
   fetchedAt: string | null;
   dataUpdatedAt: string | null;
   masked: boolean;
@@ -107,21 +119,40 @@ function maskName(value: unknown): string | null {
   const parts = raw.split(" ").filter(Boolean).slice(0, 4);
   if (parts.length === 0) return null;
   return parts
-    .map((part) => {
+    .map((part, index) => {
       const letters = part.replace(/[^A-Za-z]/g, "");
       if (!letters) return "*";
-      const stars = "*".repeat(Math.min(4, Math.max(1, letters.length - 1)));
-      return `${letters[0].toUpperCase()}${stars}`;
+      if (index === 0) return letters;
+      return `${letters[0].toUpperCase()}***`;
     })
     .join(" ");
 }
 
-function maskChassis(value: unknown): string | null {
-  const raw = text(value, 40)?.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
-  if (!raw) return null;
-  if (raw.length <= 4) return "*".repeat(Math.max(4, raw.length));
-  const hidden = "*".repeat(Math.min(8, Math.max(4, raw.length - 4)));
-  return `${hidden}${raw.slice(-4)}`;
+function numberValue(value: unknown): number | null {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string" && value.trim()) {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+}
+
+function mapAlerts(value: unknown): VehicleAlert[] {
+  if (!Array.isArray(value)) return [];
+  const alerts: VehicleAlert[] = [];
+  for (const item of value.slice(0, 4)) {
+    if (typeof item !== "object" || item === null) continue;
+    const entry = item as Upstream;
+    const title = text(entry.title, 80);
+    if (!title) continue;
+    alerts.push({
+      title,
+      detail: text(entry.detail, 120),
+      actionLabel: text(entry.actionLabel ?? entry.action_label, 60),
+      kind: text(entry.kind, 40),
+    });
+  }
+  return alerts;
 }
 
 function toneFor(upstream: Upstream): VehicleRecord["statusTone"] {
@@ -155,31 +186,36 @@ function mapRecord(upstream: Upstream, reg: string): VehicleRecord {
     registrationDate: dateText(upstream.registration_date),
     registrationYear: scalar(upstream.registration_year, 10),
     ownership: text(upstream.ownership),
-    ownerNameMasked: maskName(upstream.owner_name_masked ?? upstream.owner_name),
+    ownerNameMasked: maskName(upstream.owner_name) ?? text(upstream.owner_name_masked, 120),
     vehicleAge: text(upstream.vehicle_age, 80),
     rtoCode: text(upstream.rto_code, 30),
     rtoName: text(upstream.rto_name),
     stateName: text(upstream.state_name),
     stateCode: text(upstream.state_code, 10),
     unladenWeight: scalar(upstream.unladen_weight_kg, 20),
-    chassisNumberMasked: maskChassis(upstream.chassis_number),
     status: text(upstream.status, 80),
     statusTone: toneFor(upstream),
     isCommercial: bool(upstream.is_commercial),
     blacklisted: bool(upstream.blacklisted),
     hypothecation: bool(upstream.hypothecation),
     nocIssued: bool(upstream.rto_noc_issued),
+    financier: text(upstream.financier, 100),
     fitnessStatus: text(upstream.fitness_status, 80),
     fitnessUpto: dateText(upstream.fitness_upto),
     insuranceCompany: text(upstream.insurance_company),
+    insuranceNo: text(upstream.insurance_no, 60),
     insuranceStatus: text(upstream.insurance_status, 80),
     insuranceUpto: dateText(upstream.insurance_upto),
     insuranceExpired: bool(upstream.insurance_expired),
     taxStatus: text(upstream.tax_status, 80),
     taxUpto: dateText(upstream.tax_upto),
-    pucStatus: bool(upstream.puc_expired) === true ? "Expired" : null,
+    pucStatus: bool(upstream.puc_expired) === true ? "Expired" : dateText(upstream.puc_upto) ? "Valid" : null,
+    pucNo: text(upstream.puc_no, 40),
     pucUpto: dateText(upstream.puc_upto),
     pucExpired: bool(upstream.puc_expired),
+    expiredDocuments: numberValue(upstream.expired_documents),
+    alerts: mapAlerts(upstream.alerts),
+    dataOrigin: text(upstream.data_origin, 40),
     fetchedAt: text(upstream.data_fetched_at, 40) ?? new Date().toISOString(),
     dataUpdatedAt: text(upstream.data_updated_at, 40),
     masked: upstream.data_masked === true,

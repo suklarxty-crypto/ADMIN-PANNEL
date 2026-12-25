@@ -398,7 +398,7 @@ export function LookupClient() {
             </li>
             <li>
               <Check size={13} style={{ marginTop: 2, color: "var(--color-good)" }} />
-              Masked owner name and chassis number
+              Partially masked owner name
             </li>
           </ul>
         </div>
@@ -408,11 +408,11 @@ export function LookupClient() {
           <ul>
             <li>
               <ShieldCheck size={13} style={{ marginTop: 2, color: "var(--color-forest)" }} />
-              Owner name is shown only in masked form
+              Owner name is shown in partially masked form
             </li>
             <li>
               <ShieldCheck size={13} style={{ marginTop: 2, color: "var(--color-forest)" }} />
-              Chassis number is shown only in masked form
+              Chassis and engine numbers are never shown
             </li>
             <li>
               <ShieldCheck size={13} style={{ marginTop: 2, color: "var(--color-forest)" }} />

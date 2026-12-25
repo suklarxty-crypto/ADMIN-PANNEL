@@ -73,8 +73,8 @@ export default function PrivacyPage() {
           <ul>
             <li>No phone number, postal address or payment details — there is nothing to buy.</li>
             <li>No Aadhaar number or other government ID number.</li>
-            <li>No unmasked owner name or full chassis number in public results.</li>
-            <li>No engine number, contact details or full addresses in results.</li>
+            <li>No unmasked owner name in public results.</li>
+            <li>No chassis number, engine number, contact details or full addresses in results.</li>
             <li>No CAPTCHA or advertising identifiers. There is no CAPTCHA on this service.</li>
           </ul>
 
@@ -82,8 +82,9 @@ export default function PrivacyPage() {
           <p>
             Registration data is retrieved from an authorised vehicle information provider
             configured on our server. Results are presented as returned. We do not invent, estimate
-            or fill in missing vehicle fields. Owner name and chassis number are masked before they
-            reach your browser. Engine number, contact details and full addresses are not returned.
+            or fill in missing vehicle fields. The owner name is partially masked before it reaches
+            your browser. Chassis number, engine number, contact details and full addresses are
+            never shown.
             Aadhaar numbers are not requested, stored or displayed.
           </p>
 

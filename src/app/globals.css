@@ -1440,6 +1440,52 @@ button {
   color: var(--color-danger);
 }
 
+.alert-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  list-style: none;
+}
+
+.alert-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid rgba(199, 191, 170, 0.7);
+  border-left: 3px solid var(--color-warn);
+  border-radius: 8px;
+  background: #faf7ee;
+  font-size: 12px;
+}
+
+.alert-item.alert-danger {
+  border-left-color: var(--color-danger);
+}
+
+.alert-item.alert-good {
+  border-left-color: var(--color-good);
+}
+
+.alert-title {
+  font-weight: 700;
+  color: var(--color-ink-soft);
+}
+
+.alert-detail {
+  color: var(--color-muted);
+}
+
+.alert-action {
+  margin-top: 2px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-forest);
+}
+
 .result-foot {
   display: flex;
   flex-direction: column;

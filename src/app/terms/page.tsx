@@ -74,8 +74,9 @@ export default function TermsPage() {
           <h2>6. Privacy</h2>
           <p>
             The service uses an essential authentication cookie for your account and a signed
-            lookup session cookie for temporary request controls. Owner name and chassis number are
-            masked in results, and engine number, contact details and full addresses are withheld.
+            lookup session cookie for temporary request controls. The owner name is partially masked
+            in results, and chassis number, engine number, contact details and full addresses are
+            never shown.
             Aadhaar numbers are not collected or displayed. Details are described in the{" "}
             <Link href="/privacy">Privacy policy</Link>.
           </p>
