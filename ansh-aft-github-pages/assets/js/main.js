@@ -12,36 +12,6 @@
   const $ = (selector, scope = doc) => scope.querySelector(selector);
   const $$ = (selector, scope = doc) => Array.from(scope.querySelectorAll(selector));
 
-  /* Preloader */
-
-  const preloader = $('#preloader');
-  const bootTime = performance.now();
-  let pageRevealed = false;
-
-  const revealPage = () => {
-    if (pageRevealed) return;
-    pageRevealed = true;
-    body.classList.add('is-loaded');
-
-    if (!preloader) return;
-
-    const removePreloader = () => preloader.remove();
-    preloader.addEventListener('transitionend', removePreloader, { once: true });
-    window.setTimeout(removePreloader, 950);
-  };
-
-  const finishBoot = () => {
-    const wait = Math.max(0, 620 - (performance.now() - bootTime));
-    window.setTimeout(revealPage, wait);
-  };
-
-  if (doc.readyState === 'complete') {
-    finishBoot();
-  } else {
-    window.addEventListener('load', finishBoot, { once: true });
-  }
-  window.setTimeout(revealPage, 2800);
-
   /* Footer year */
 
   const year = $('#year');

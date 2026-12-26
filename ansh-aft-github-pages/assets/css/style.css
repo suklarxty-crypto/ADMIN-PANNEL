@@ -217,80 +217,6 @@ img, svg, canvas {
   will-change: transform;
 }
 
-/* Preloader */
-
-.preloader {
-  position: fixed;
-  inset: 0;
-  z-index: 2000;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(circle at 50% 45%, #07120b 0%, #030504 64%);
-  transition: opacity 0.55s ease, visibility 0.55s ease;
-  animation: preloaderAutoHide 0.6s ease 2.3s forwards;
-}
-
-.preloader__inner {
-  display: grid;
-  justify-items: center;
-  gap: 15px;
-  text-align: center;
-}
-
-.preloader__mark {
-  width: 58px;
-  height: 58px;
-  color: var(--green);
-  filter: drop-shadow(0 0 16px rgba(0, 255, 65, 0.5));
-  animation: preloaderPulse 1.4s ease-in-out infinite;
-}
-
-.preloader__brand {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  font-weight: 500;
-  letter-spacing: 0.36em;
-  text-indent: 0.36em;
-  color: #dcffe4;
-}
-
-.preloader__brand b {
-  color: var(--green);
-  font-weight: 600;
-}
-
-.preloader__bar {
-  width: min(220px, 56vw);
-  height: 2px;
-  background: rgba(0, 255, 65, 0.14);
-  overflow: hidden;
-}
-
-.preloader__bar span {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, var(--green), #dcffe4);
-  box-shadow: 0 0 12px rgba(0, 255, 65, 0.7);
-  transform: translateX(-100%);
-  animation: preloaderSweep 1.15s cubic-bezier(0.65, 0, 0.35, 1) infinite;
-}
-
-.preloader__status {
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--muted-2);
-}
-
-body.is-loaded .preloader {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  animation: none;
-}
-
 /* Header */
 
 .site-header {
@@ -949,42 +875,34 @@ body.nav-open .nav-toggle span:nth-child(3) {
 
 /* Entry animation helpers */
 
-.js .hero-anim {
-  opacity: 0;
-  transform: translateY(18px);
+@media (prefers-reduced-motion: no-preference) {
+  .hero-anim {
+    animation: heroIn 0.7s var(--ease) both;
+  }
+
+  .hero__content > .hero-anim:nth-child(1) { animation-delay: 0.03s; }
+  .hero__content > .hero-anim:nth-child(2) { animation-delay: 0.06s; }
+  .hero__content > .hero-anim:nth-child(3) { animation-delay: 0.09s; }
+  .hero__content > .hero-anim:nth-child(4) { animation-delay: 0.12s; }
+  .hero__content > .hero-anim:nth-child(5) { animation-delay: 0.15s; }
+  .hero__content > .hero-anim:nth-child(6) { animation-delay: 0.18s; }
+  .hero__content > .hero-anim:nth-child(7) { animation-delay: 0.21s; }
+  .hero__visual.hero-anim { animation-delay: 0.1s; }
+
+  .terminal__line {
+    animation: terminalLine 0.32s ease both;
+  }
 }
 
-body.is-loaded .hero-anim {
-  animation: heroIn 0.78s var(--ease) forwards;
-}
-
-.hero__content > .hero-anim:nth-child(1) { animation-delay: 0.06s; }
-.hero__content > .hero-anim:nth-child(2) { animation-delay: 0.13s; }
-.hero__content > .hero-anim:nth-child(3) { animation-delay: 0.2s; }
-.hero__content > .hero-anim:nth-child(4) { animation-delay: 0.27s; }
-.hero__content > .hero-anim:nth-child(5) { animation-delay: 0.34s; }
-.hero__content > .hero-anim:nth-child(6) { animation-delay: 0.41s; }
-.hero__content > .hero-anim:nth-child(7) { animation-delay: 0.48s; }
-.hero__visual.hero-anim { animation-delay: 0.22s; }
-
-.js .terminal__line {
-  opacity: 0;
-  transform: translateY(6px);
-}
-
-body.is-loaded .terminal__line {
-  animation: terminalLine 0.32s ease forwards;
-}
-
-.terminal__line:nth-child(1) { animation-delay: 0.55s; }
-.terminal__line:nth-child(2) { animation-delay: 0.65s; }
-.terminal__line:nth-child(3) { animation-delay: 0.8s; }
-.terminal__line:nth-child(4) { animation-delay: 0.9s; }
-.terminal__line:nth-child(5) { animation-delay: 0.98s; }
-.terminal__line:nth-child(6) { animation-delay: 1.06s; }
-.terminal__line:nth-child(7) { animation-delay: 1.14s; }
-.terminal__line:nth-child(8) { animation-delay: 1.28s; }
-.terminal__line:nth-child(9) { animation-delay: 1.38s; }
+.terminal__line:nth-child(1) { animation-delay: 0.1s; }
+.terminal__line:nth-child(2) { animation-delay: 0.15s; }
+.terminal__line:nth-child(3) { animation-delay: 0.2s; }
+.terminal__line:nth-child(4) { animation-delay: 0.25s; }
+.terminal__line:nth-child(5) { animation-delay: 0.3s; }
+.terminal__line:nth-child(6) { animation-delay: 0.35s; }
+.terminal__line:nth-child(7) { animation-delay: 0.4s; }
+.terminal__line:nth-child(8) { animation-delay: 0.45s; }
+.terminal__line:nth-child(9) { animation-delay: 0.5s; }
 
 /* Signal strip */
 
@@ -1127,20 +1045,20 @@ body.is-loaded .terminal__line {
 /* Reveal on scroll */
 
 .js .reveal {
-  opacity: 0;
-  transform: translateY(26px);
-  transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
-}
-
-.js .reveal[data-delay="1"] { transition-delay: 0.08s; }
-.js .reveal[data-delay="2"] { transition-delay: 0.16s; }
-.js .reveal[data-delay="3"] { transition-delay: 0.24s; }
-.js .reveal[data-delay="4"] { transition-delay: 0.32s; }
-.js .reveal[data-delay="5"] { transition-delay: 0.4s; }
-
-.js .reveal.is-visible {
   opacity: 1;
   transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .js .reveal.is-visible {
+    animation: revealIn 0.55s var(--ease) both;
+  }
+
+  .js .reveal[data-delay="1"] { animation-delay: 0.06s; }
+  .js .reveal[data-delay="2"] { animation-delay: 0.12s; }
+  .js .reveal[data-delay="3"] { animation-delay: 0.18s; }
+  .js .reveal[data-delay="4"] { animation-delay: 0.24s; }
+  .js .reveal[data-delay="5"] { animation-delay: 0.3s; }
 }
 
 /* About */
@@ -2140,20 +2058,6 @@ body.is-loaded .terminal__line {
   to { transform: translate3d(-4%, 5%, 0) scale(1.08); }
 }
 
-@keyframes preloaderAutoHide {
-  to { opacity: 0; visibility: hidden; }
-}
-
-@keyframes preloaderPulse {
-  0%, 100% { opacity: 0.9; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.05); }
-}
-
-@keyframes preloaderSweep {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
-}
-
 @keyframes pulseDot {
   0% { box-shadow: 0 0 0 0 rgba(0, 255, 65, 0.42), 0 0 12px rgba(0, 255, 65, 0.8); }
   70%, 100% { box-shadow: 0 0 0 7px rgba(0, 255, 65, 0), 0 0 12px rgba(0, 255, 65, 0.8); }
@@ -2183,12 +2087,18 @@ body.is-loaded .terminal__line {
 }
 
 @keyframes heroIn {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { transform: translateY(14px); }
+  to { transform: translateY(0); }
 }
 
 @keyframes terminalLine {
-  to { opacity: 1; transform: translateY(0); }
+  from { transform: translateY(6px); }
+  to { transform: translateY(0); }
+}
+
+@keyframes revealIn {
+  from { transform: translateY(16px); }
+  to { transform: translateY(0); }
 }
 
 /* Responsive */
@@ -2566,9 +2476,9 @@ body.is-loaded .terminal__line {
     scroll-behavior: auto !important;
   }
 
-  .js .hero-anim,
-  .js .terminal__line,
-  .js .reveal {
+  .hero-anim,
+  .terminal__line,
+  .reveal {
     opacity: 1 !important;
     transform: none !important;
     animation: none !important;
