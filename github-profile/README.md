@@ -22,7 +22,7 @@
 
 ## About Me
 
-I'm **ANSH TIWARI**, known as **ANSH AFT**. I am passionate about cybersecurity, vulnerability research, web application security, OSINT and responsible disclosure. My goal is to understand security vulnerabilities and contribute to making the internet safer.
+I'm **ANSH TIWARI**, known as **ANSH AFT**. I am a 16-year-old DAV CBSE student from Madhya Pradesh, India, passionate about cybersecurity, vulnerability research, web application security, OSINT and responsible disclosure. My goal is to understand security vulnerabilities and contribute to making the internet safer.
 
 I'm building my cybersecurity foundation in public: learning how web applications work, where they can fail, and how to report security issues carefully and responsibly. I am the founder of **ANSH AFT Mail** and build personal projects under the **ANSH AFT** brand.
 
@@ -38,6 +38,18 @@ I'm building my cybersecurity foundation in public: learning how web application
   <tr>
     <td><strong>Date of birth</strong></td>
     <td>19 August 2011</td>
+  </tr>
+  <tr>
+    <td><strong>Age</strong></td>
+    <td>16 years</td>
+  </tr>
+  <tr>
+    <td><strong>Location</strong></td>
+    <td>Madhya Pradesh, India</td>
+  </tr>
+  <tr>
+    <td><strong>Education</strong></td>
+    <td>DAV CBSE student</td>
   </tr>
   <tr>
     <td><strong>Focus</strong></td>
