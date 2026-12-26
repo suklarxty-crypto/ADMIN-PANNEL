@@ -15,6 +15,7 @@ type FieldErrors = {
   email?: string;
   password?: string;
   confirmPassword?: string;
+  terms?: string;
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -45,6 +46,7 @@ export function AuthForm({ mode, redirectTo }: { mode: Mode; redirectTo: string 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [agreed, setAgreed] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState("");
   const [status, setStatus] = useState<Status>("idle");
@@ -53,6 +55,7 @@ export function AuthForm({ mode, redirectTo }: { mode: Mode; redirectTo: string 
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const confirmRef = useRef<HTMLInputElement>(null);
+  const agreeRef = useRef<HTMLInputElement>(null);
 
   const isSignUp = mode === "sign-up";
   const busy = status === "submitting" || status === "success";
@@ -76,6 +79,9 @@ export function AuthForm({ mode, redirectTo }: { mode: Mode; redirectTo: string 
     if (isSignUp && confirmPassword !== password) {
       errors.confirmPassword = "Passwords do not match.";
     }
+    if (isSignUp && !agreed) {
+      errors.terms = "Please tick the box to accept the Terms & Conditions and Privacy Policy.";
+    }
     return errors;
   }
 
@@ -90,7 +96,8 @@ export function AuthForm({ mode, redirectTo }: { mode: Mode; redirectTo: string 
       if (errors.name) nameRef.current?.focus();
       else if (errors.email) emailRef.current?.focus();
       else if (errors.password) passwordRef.current?.focus();
-      else confirmRef.current?.focus();
+      else if (errors.confirmPassword) confirmRef.current?.focus();
+      else agreeRef.current?.focus();
       return;
     }
 
@@ -252,6 +259,39 @@ export function AuthForm({ mode, redirectTo }: { mode: Mode; redirectTo: string 
                 {fieldErrors.confirmPassword ? (
                   <p className="auth-field-error" id="auth-confirm-password-error">
                     {fieldErrors.confirmPassword}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+
+            {isSignUp ? (
+              <div className="auth-check">
+                <label htmlFor="auth-terms" className="auth-check-label">
+                  <input
+                    id="auth-terms"
+                    name="terms"
+                    ref={agreeRef}
+                    type="checkbox"
+                    className="auth-checkbox"
+                    checked={agreed}
+                    onChange={(event) => {
+                      setAgreed(event.target.checked);
+                      if (fieldErrors.terms) {
+                        setFieldErrors((prev) => ({ ...prev, terms: undefined }));
+                      }
+                    }}
+                    aria-invalid={Boolean(fieldErrors.terms)}
+                    aria-describedby={fieldErrors.terms ? "auth-terms-error" : undefined}
+                    disabled={busy}
+                  />
+                  <span>
+                    I agree to the <Link href="/terms">Terms &amp; Conditions</Link> and{" "}
+                    <Link href="/privacy">Privacy Policy</Link>.
+                  </span>
+                </label>
+                {fieldErrors.terms ? (
+                  <p className="auth-field-error" id="auth-terms-error">
+                    {fieldErrors.terms}
                   </p>
                 ) : null}
               </div>
