@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="title desc">
+  <title id="title">ANSH AFT — ANSH TIWARI, Cybersecurity Researcher</title>
+  <desc id="desc">Dark neon-green profile banner for ANSH AFT, also known as ANSH TIWARI.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#050807"/>
+      <stop offset=".55" stop-color="#07110a"/>
+      <stop offset="1" stop-color="#030504"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".78" cy=".42" r=".55">
+      <stop offset="0" stop-color="#00ff41" stop-opacity=".22"/>
+      <stop offset=".55" stop-color="#00ff41" stop-opacity=".05"/>
+      <stop offset="1" stop-color="#00ff41" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#00ff41" stop-opacity="0"/>
+      <stop offset=".45" stop-color="#00ff41" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#00ff41" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#00ff41" stroke-opacity=".055" stroke-width="1"/>
+    </pattern>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+  </defs>
+  <rect width="1280" height="320" rx="18" fill="url(#bg)"/>
+  <rect width="1280" height="320" rx="18" fill="url(#grid)"/>
+  <rect width="1280" height="320" rx="18" fill="url(#glow)"/>
+  <rect x="1" y="1" width="1278" height="318" rx="17" fill="none" stroke="#00ff41" stroke-opacity=".28"/>
+  <path d="M1 84H1279" stroke="url(#line)" stroke-width="1" stroke-opacity=".5"/>
+  <path d="M1 248H1279" stroke="url(#line)" stroke-width="1" stroke-opacity=".35"/>
+
+  <g transform="translate(64 58)">
+    <rect width="256" height="28" rx="14" fill="#00ff41" fill-opacity=".08" stroke="#00ff41" stroke-opacity=".35"/>
+    <circle cx="18" cy="14" r="4" fill="#00ff41"/>
+    <text x="32" y="19" fill="#b9e8c4" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" letter-spacing="2.4">AVAILABLE FOR RESEARCH</text>
+
+    <text x="0" y="116" fill="#f3fff5" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',Arial,sans-serif" font-size="82" font-weight="800" letter-spacing="7">ANSH AFT</text>
+    <text x="3" y="154" fill="#00ff41" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="20" letter-spacing="6.5">ANSH TIWARI</text>
+    <text x="3" y="190" fill="#8fb69a" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',Arial,sans-serif" font-size="18" letter-spacing="1.2">Cyber Security Researcher · Web Security Learner</text>
+
+    <g transform="translate(3 218)" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" letter-spacing="1.6" fill="#a8cdb2">
+      <rect width="128" height="26" rx="13" fill="#00ff41" fill-opacity=".06" stroke="#00ff41" stroke-opacity=".24"/>
+      <text x="15" y="17">WEB SECURITY</text>
+      <rect x="138" width="78" height="26" rx="13" fill="#00ff41" fill-opacity=".06" stroke="#00ff41" stroke-opacity=".24"/>
+      <text x="153" y="17">OSINT</text>
+      <rect x="226" width="226" height="26" rx="13" fill="#00ff41" fill-opacity=".06" stroke="#00ff41" stroke-opacity=".24"/>
+      <text x="241" y="17">RESPONSIBLE DISCLOSURE</text>
+    </g>
+  </g>
+
+  <g transform="translate(1028 160)">
+    <circle r="116" fill="#00ff41" fill-opacity=".08" filter="url(#soft)"/>
+    <path d="M0-92 78-47v94L0 92l-78-45v-94L0-92Z" fill="#07130b" stroke="#00ff41" stroke-opacity=".6" stroke-width="2"/>
+    <path d="M0-68 56-36v70L0 66l-56-34v-68L0-68Z" fill="none" stroke="#00ff41" stroke-opacity=".22"/>
+    <path d="M-31 35 0-34 31 35M-20 11h40" fill="none" stroke="#00ff41" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="0" cy="-92" r="4" fill="#00ff41"/>
+  </g>
+</svg>
