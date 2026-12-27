@@ -38,7 +38,7 @@
 
     <text x="0" y="116" fill="#f3fff5" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',Arial,sans-serif" font-size="82" font-weight="800" letter-spacing="7">ANSH AFT</text>
     <text x="3" y="154" fill="#00ff41" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="20" letter-spacing="6.5">ANSH TIWARI</text>
-    <text x="3" y="190" fill="#8fb69a" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',Arial,sans-serif" font-size="18" letter-spacing="1.2">Cyber Security Researcher · Web Security Learner</text>
+    <text x="3" y="190" fill="#8fb69a" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',Arial,sans-serif" font-size="18" letter-spacing="1.2">Cybersecurity Researcher · Web Security Learner</text>
 
     <g transform="translate(3 218)" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" letter-spacing="1.6" fill="#a8cdb2">
       <rect width="128" height="26" rx="13" fill="#00ff41" fill-opacity=".06" stroke="#00ff41" stroke-opacity=".24"/>

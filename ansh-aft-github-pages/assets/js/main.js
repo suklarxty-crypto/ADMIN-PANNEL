@@ -137,9 +137,8 @@
 
   const typedRole = $('#typed-role');
   const roles = [
-    'Cyber Security Researcher',
-    'Bug Finder',
-    'Vulnerability Researcher',
+    'Cybersecurity Researcher',
+    'Vulnerability Research',
     'OSINT Researcher',
     'Web Security Learner',
     'Founder of ANSH AFT Mail'

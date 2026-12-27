@@ -1,30 +1,34 @@
 <div align="center">
-  <img src="assets/banner.svg" alt="ANSH AFT — ANSH TIWARI, Cyber Security Researcher" width="100%" />
+  <a href="https://anshaftofficial.github.io/">
+    <img src="assets/banner.svg" alt="ANSH AFT — ANSH TIWARI, Cybersecurity Researcher" width="100%" />
+  </a>
 </div>
 
 <p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=20&pause=1200&color=00FF41&center=true&vCenter=true&width=680&lines=Cyber+Security+Researcher;Web+Security+Learner;Vulnerability+Research;OSINT+Learner;Founder+of+ANSH+AFT+Mail" alt="ANSH AFT roles" />
+  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=18&pause=1400&color=00FF41&center=true&vCenter=true&width=560&lines=Cybersecurity+Researcher;Vulnerability+Research;Web+Security+Learner;OSINT+Learner;Founder+of+ANSH+AFT+Mail" alt="ANSH AFT roles" />
 </p>
 
 <p align="center">
-  <a href="https://github.com/anshaftofficial">
-    <img src="https://img.shields.io/badge/GitHub-anshaftofficial-050807?style=for-the-badge&logo=github&logoColor=00FF41" alt="GitHub" />
-  </a>
   <a href="https://anshaftofficial.github.io/">
-    <img src="https://img.shields.io/badge/Portfolio-ANSH%20AFT-00FF41?style=for-the-badge&logo=googlechrome&logoColor=050807" alt="ANSH AFT portfolio" />
+    <img src="https://img.shields.io/badge/Portfolio-anshaftofficial.github.io-0b140e?style=flat-square&labelColor=050807&logo=googlechrome&logoColor=00FF41" alt="ANSH AFT portfolio" />
   </a>
-  <a href="https://ansh-aft-mail.netlify.app/">
-    <img src="https://img.shields.io/badge/Project-ANSH%20AFT%20Mail-050807?style=for-the-badge&logo=minutemailer&logoColor=00FF41" alt="ANSH AFT Mail" />
+  <a href="https://github.com/anshaftofficial">
+    <img src="https://img.shields.io/badge/GitHub-anshaftofficial-0b140e?style=flat-square&labelColor=050807&logo=github&logoColor=00FF41" alt="GitHub" />
+  </a>
+  <a href="mailto:anshaft78@gmail.com">
+    <img src="https://img.shields.io/badge/Email-anshaft78%40gmail.com-0b140e?style=flat-square&labelColor=050807&logo=gmail&logoColor=00FF41" alt="Email ANSH AFT" />
   </a>
 </p>
 
 <img src="assets/divider.svg" alt="" width="100%" />
 
-## About Me
+## About
 
-I'm **ANSH TIWARI**, known as **ANSH AFT**. I am a 16-year-old DAV CBSE student from Madhya Pradesh, India, passionate about cybersecurity, vulnerability research, web application security, OSINT and responsible disclosure. My goal is to understand security vulnerabilities and contribute to making the internet safer.
+I'm **ANSH TIWARI**, known as **ANSH AFT** — a 16-year-old DAV CBSE student with a focused interest in cybersecurity, vulnerability research, web application security, OSINT and responsible disclosure.
 
-I'm building my cybersecurity foundation in public: learning how web applications work, where they can fail, and how to report security issues carefully and responsibly. I am the founder of **ANSH AFT Mail** and build personal projects under the **ANSH AFT** brand.
+I'm building my cybersecurity foundation in public: learning how web applications work, where they can fail, and how to report security issues carefully and responsibly. I'm the founder of **ANSH AFT Mail** and build personal projects under the **ANSH AFT** brand.
+
+## Profile
 
 <table>
   <tr>
@@ -36,24 +40,12 @@ I'm building my cybersecurity foundation in public: learning how web application
     <td>ANSH AFT</td>
   </tr>
   <tr>
-    <td><strong>Date of birth</strong></td>
-    <td>19 August 2011</td>
-  </tr>
-  <tr>
-    <td><strong>Age</strong></td>
-    <td>16 years</td>
-  </tr>
-  <tr>
-    <td><strong>Location</strong></td>
-    <td>Madhya Pradesh, India</td>
+    <td><strong>Focus</strong></td>
+    <td>Web application security, vulnerability research, OSINT and responsible disclosure</td>
   </tr>
   <tr>
     <td><strong>Education</strong></td>
     <td>DAV CBSE student</td>
-  </tr>
-  <tr>
-    <td><strong>Focus</strong></td>
-    <td>Web application security, vulnerability research, OSINT and responsible disclosure</td>
   </tr>
   <tr>
     <td><strong>Currently learning</strong></td>
@@ -62,6 +54,14 @@ I'm building my cybersecurity foundation in public: learning how web application
   <tr>
     <td><strong>Projects</strong></td>
     <td>ANSH AFT Mail and AFT Vehicle Info</td>
+  </tr>
+  <tr>
+    <td><strong>Age</strong></td>
+    <td>16 years</td>
+  </tr>
+  <tr>
+    <td><strong>Date of birth</strong></td>
+    <td>19 August 2011</td>
   </tr>
 </table>
 
@@ -102,27 +102,23 @@ I'm building my cybersecurity foundation in public: learning how web application
 
 ## Featured Projects
 
-### AFT Vehicle Info
+| Project | Description | Link |
+| :------ | :---------- | :--- |
+| **AFT Vehicle Info** | A vehicle information platform developed under the ANSH AFT brand. | [Visit project →](https://aft-vehicle-info.vercel.app/) |
+| **ANSH AFT Mail** | A privacy-focused mail platform developed under the ANSH AFT brand. | [Visit project →](https://ansh-aft-mail.netlify.app/) |
 
-A vehicle information platform developed under the ANSH AFT brand.
+## Responsible Disclosure
 
-[Visit AFT Vehicle Info](https://aft-vehicle-info.vercel.app/)
-
-### ANSH AFT Mail
-
-A privacy-focused mail platform developed under the ANSH AFT brand.
-
-[Visit ANSH AFT Mail](https://ansh-aft-mail.netlify.app/)
+All testing is limited to systems I own or have explicit permission to test. Findings are documented clearly, reported privately to the affected party first, and disclosed responsibly — never used to cause harm or disruption.
 
 ## GitHub Activity
 
 <p align="center">
-  <img src="https://github-profile-summary-cards.vercel.app/api/cards/profile-details?username=anshaftofficial&theme=chartreuse-dark" alt="ANSH AFT GitHub profile summary" width="100%" />
+  <img src="https://github-profile-summary-cards.vercel.app/api/cards/profile-details?username=anshaftofficial&theme=github_dark" alt="ANSH AFT GitHub profile summary" width="100%" />
 </p>
 
 <p align="center">
   <img src="https://streak-stats.demolab.com?user=anshaftofficial&theme=dark&hide_border=true&background=050807&ring=00FF41&fire=00FF41&currStreakLabel=00FF41&sideLabels=C9D7CD&dates=8FAE98" alt="ANSH AFT GitHub streak" height="165" />
-  <img src="https://github-profile-summary-cards.vercel.app/api/cards/most-commit-language?username=anshaftofficial&theme=chartreuse-dark" alt="ANSH AFT most-used languages" height="165" />
 </p>
 
 <img src="assets/divider.svg" alt="" width="100%" />
@@ -131,14 +127,21 @@ A privacy-focused mail platform developed under the ANSH AFT brand.
 
 <p align="center">
   <a href="https://anshaftofficial.github.io/">
-    <img src="https://img.shields.io/badge/Portfolio-Visit%20ANSH%20AFT-00FF41?style=for-the-badge&logo=googlechrome&logoColor=050807" alt="Visit the ANSH AFT portfolio" />
+    <img src="https://img.shields.io/badge/Portfolio-Visit%20ANSH%20AFT-0b140e?style=flat-square&labelColor=050807&logo=googlechrome&logoColor=00FF41" alt="Visit the ANSH AFT portfolio" />
   </a>
   <a href="https://github.com/anshaftofficial">
-    <img src="https://img.shields.io/badge/GitHub-Follow-050807?style=for-the-badge&logo=github&logoColor=00FF41" alt="Follow ANSH AFT on GitHub" />
+    <img src="https://img.shields.io/badge/GitHub-anshaftofficial-0b140e?style=flat-square&labelColor=050807&logo=github&logoColor=00FF41" alt="GitHub" />
   </a>
-  <a href="https://aft-vehicle-info.vercel.app/">
-    <img src="https://img.shields.io/badge/Project-AFT%20Vehicle%20Info-050807?style=for-the-badge&logo=vercel&logoColor=00FF41" alt="AFT Vehicle Info" />
+  <a href="mailto:anshaft78@gmail.com">
+    <img src="https://img.shields.io/badge/Email-anshaft78%40gmail.com-0b140e?style=flat-square&labelColor=050807&logo=gmail&logoColor=00FF41" alt="Email ANSH AFT" />
   </a>
+  <a href="https://ansh-aft-mail.netlify.app/">
+    <img src="https://img.shields.io/badge/Project-ANSH%20AFT%20Mail-0b140e?style=flat-square&labelColor=050807&logo=minutemailer&logoColor=00FF41" alt="ANSH AFT Mail" />
+  </a>
+</p>
+
+<p align="center">
+  <sub>Security reports and general enquiries: <a href="mailto:anshaft78@gmail.com">anshaft78@gmail.com</a></sub>
 </p>
 
 <p align="center">
