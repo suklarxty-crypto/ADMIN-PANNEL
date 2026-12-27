@@ -9,6 +9,7 @@ import {
   FileText,
   Fuel,
   Gauge,
+  Globe,
   KeyRound,
   LockKeyhole,
   MapPin,
@@ -405,6 +406,16 @@ export default function HomePage() {
                   >
                     <GithubIcon size={15} />
                     Visit GitHub
+                    <ArrowRight size={14} />
+                  </a>
+                  <a
+                    href="https://anshaftofficial.github.io/"
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="btn btn-ghost btn-sm"
+                  >
+                    <Globe size={15} />
+                    Visit website
                     <ArrowRight size={14} />
                   </a>
                   <span className="founder-chip">
