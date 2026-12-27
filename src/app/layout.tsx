@@ -43,6 +43,9 @@ export const metadata: Metadata = {
     description: "Free, independent Indian vehicle registration lookup by ANSH AFT.",
   },
   robots: { index: true, follow: true },
+  verification: {
+    google: "TWwPR9EHrFmkJAnSFB65E0GJTldFXG2swzGUfuqZenQ",
+  },
 };
 
 export const viewport: Viewport = {
