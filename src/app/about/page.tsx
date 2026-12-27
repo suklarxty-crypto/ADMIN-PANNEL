@@ -13,18 +13,61 @@ import {
 } from "lucide-react";
 
 import { Reveal } from "@/components/reveal";
+import { StructuredData } from "@/components/structured-data";
 import { GithubIcon } from "@/components/github-icon";
 
 export const metadata: Metadata = {
-  title: "About",
+  title: "About Us",
   description:
-    "AFT VEHICLE INFO is an independent, free Indian vehicle lookup platform founded by ANSH AFT.",
+    "Learn about AFT Vehicle Info, an independent free Indian vehicle registration lookup platform founded by ANSH AFT — no CAPTCHA, no paywall, no data selling.",
   alternates: { canonical: "/about" },
+  openGraph: {
+    title: "About AFT Vehicle Info",
+    description:
+      "An independent, free Indian vehicle lookup platform founded by ANSH AFT. Built for clarity, not clicks.",
+    type: "website",
+    siteName: "AFT Vehicle Info",
+    locale: "en_IN",
+    url: "/about",
+  },
+  twitter: {
+    card: "summary",
+    title: "About AFT Vehicle Info",
+    description: "Independent, free Indian vehicle lookup founded by ANSH AFT.",
+  },
+  robots: { index: true, follow: true },
 };
 
 export default function AboutPage() {
+  const schema = [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      url: "https://aft-vehicle-info.vercel.app/about",
+      name: "About AFT Vehicle Info",
+      description:
+        "Learn about AFT Vehicle Info, an independent free Indian vehicle registration lookup platform founded by ANSH AFT.",
+      isPartOf: { "@id": "https://aft-vehicle-info.vercel.app/#website" },
+      inLanguage: "en-IN",
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: "https://aft-vehicle-info.vercel.app/" },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "About",
+          item: "https://aft-vehicle-info.vercel.app/about",
+        },
+      ],
+    },
+  ];
+
   return (
     <>
+      <StructuredData data={schema} />
       <section className="about-hero">
         <div className="container-wide">
           <p className="eyebrow">About the platform</p>

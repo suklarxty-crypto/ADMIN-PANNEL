@@ -1,16 +1,60 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { StructuredData } from "@/components/structured-data";
+
 export const metadata: Metadata = {
-  title: "Privacy policy",
+  title: "Privacy Policy",
   description:
-    "How AFT VEHICLE INFO handles session cookies, request data and vehicle lookup information.",
+    "How AFT Vehicle Info handles session cookies, request data and vehicle lookup information. No Aadhaar, no data selling, no advertising trackers.",
   alternates: { canonical: "/privacy" },
+  openGraph: {
+    title: "Privacy Policy | AFT Vehicle Info",
+    description:
+      "How AFT Vehicle Info handles cookies, request data and vehicle lookup information — no data selling, no ad trackers.",
+    type: "website",
+    siteName: "AFT Vehicle Info",
+    locale: "en_IN",
+    url: "/privacy",
+  },
+  twitter: {
+    card: "summary",
+    title: "Privacy Policy | AFT Vehicle Info",
+    description: "How AFT Vehicle Info handles cookies and vehicle lookup data.",
+  },
+  robots: { index: true, follow: true },
 };
 
 export default function PrivacyPage() {
+  const schema = [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      url: "https://aft-vehicle-info.vercel.app/privacy",
+      name: "Privacy Policy",
+      description: "How AFT Vehicle Info handles cookies, request data and vehicle lookup information.",
+      isPartOf: { "@id": "https://aft-vehicle-info.vercel.app/#website" },
+      inLanguage: "en-IN",
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: "https://aft-vehicle-info.vercel.app/" },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Privacy Policy",
+          item: "https://aft-vehicle-info.vercel.app/privacy",
+        },
+      ],
+    },
+  ];
+
   return (
-    <div className="prose-page">
+    <>
+      <StructuredData data={schema} />
+      <div className="prose-page">
       <div className="container-narrow">
         <article className="prose">
           <p className="eyebrow">Legal</p>
@@ -147,5 +191,6 @@ export default function PrivacyPage() {
         </article>
       </div>
     </div>
+    </>
   );
 }

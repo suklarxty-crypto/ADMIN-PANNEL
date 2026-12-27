@@ -1,16 +1,60 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { StructuredData } from "@/components/structured-data";
+
 export const metadata: Metadata = {
-  title: "Terms & conditions",
+  title: "Terms & Conditions",
   description:
-    "Terms of use for AFT VEHICLE INFO, an independent and free Indian vehicle lookup platform.",
+    "Terms of use for AFT Vehicle Info, an independent and free Indian vehicle registration lookup platform.",
   alternates: { canonical: "/terms" },
+  openGraph: {
+    title: "Terms & Conditions | AFT Vehicle Info",
+    description:
+      "Terms of use for AFT Vehicle Info, an independent and free Indian vehicle lookup platform.",
+    type: "website",
+    siteName: "AFT Vehicle Info",
+    locale: "en_IN",
+    url: "/terms",
+  },
+  twitter: {
+    card: "summary",
+    title: "Terms & Conditions | AFT Vehicle Info",
+    description: "Terms of use for AFT Vehicle Info, a free Indian vehicle lookup platform.",
+  },
+  robots: { index: true, follow: true },
 };
 
 export default function TermsPage() {
+  const schema = [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      url: "https://aft-vehicle-info.vercel.app/terms",
+      name: "Terms & Conditions",
+      description: "Terms of use for AFT Vehicle Info, an independent free Indian vehicle lookup platform.",
+      isPartOf: { "@id": "https://aft-vehicle-info.vercel.app/#website" },
+      inLanguage: "en-IN",
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: "https://aft-vehicle-info.vercel.app/" },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Terms & Conditions",
+          item: "https://aft-vehicle-info.vercel.app/terms",
+        },
+      ],
+    },
+  ];
+
   return (
-    <div className="prose-page">
+    <>
+      <StructuredData data={schema} />
+      <div className="prose-page">
       <div className="container-narrow">
         <article className="prose">
           <p className="eyebrow">Legal</p>
@@ -131,5 +175,6 @@ export default function TermsPage() {
         </article>
       </div>
     </div>
+    </>
   );
 }

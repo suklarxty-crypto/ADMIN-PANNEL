@@ -81,31 +81,37 @@ const faqs = [
 ];
 
 export default function HomePage() {
-  const structuredData = {
+  const pageSchema = {
     "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: "AFT VEHICLE INFO",
-    url: "https://aft-vehicle-info.vercel.app",
+    "@type": "WebPage",
+    "@id": "https://aft-vehicle-info.vercel.app/#webpage",
+    url: "https://aft-vehicle-info.vercel.app/",
+    name: "AFT Vehicle Info | Vehicle Information & Automotive Platform",
     description:
-      "Free Indian vehicle registration lookup. Check maker, model, fuel, RTO, registration status and compliance details.",
-    publisher: {
-      "@type": "Organization",
-      name: "AFT VEHICLE INFO",
-      founder: { "@type": "Person", name: "ANSH AFT", url: "https://anshaftofficial.github.io/" },
-      url: "https://anshaftofficial.github.io/",
-    },
-    potentialAction: {
-      "@type": "SearchAction",
-      target: "https://aft-vehicle-info.vercel.app/lookup?reg={search_term_string}",
-      "query-input": "required name=search_term_string",
-    },
+      "Free Indian vehicle lookup. Check maker, model, fuel, RTO, registration date, insurance, PUC and compliance details.",
+    isPartOf: { "@id": "https://aft-vehicle-info.vercel.app/#website" },
+    about: { "@type": "Thing", name: "Indian vehicle registration lookup" },
+    inLanguage: "en-IN",
+  };
+
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: "https://aft-vehicle-info.vercel.app/",
+      },
+    ],
   };
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify([pageSchema, breadcrumbSchema]) }}
       />
       <section className="hero">
         <div className="container-wide">
