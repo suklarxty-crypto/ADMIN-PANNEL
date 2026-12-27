@@ -3,7 +3,7 @@
 An independent, free Indian vehicle registration lookup platform.
 
 - **Founder:** ANSH AFT
-- **GitHub:** https://github.com/anshaftofficial/anshaftofficial
+- **GitHub / Website:** https://anshaftofficial.github.io/
 - **Scope:** vehicle registration lookup only — no challans, no payments, no admin dashboard, no CAPTCHA.
 
 ## Features

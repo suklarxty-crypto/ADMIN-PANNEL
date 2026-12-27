@@ -82,7 +82,7 @@ export default function AboutPage() {
                   privacy and restraint.
                 </p>
                 <a
-                  href="https://github.com/anshaftofficial/anshaftofficial"
+                  href="https://anshaftofficial.github.io/"
                   target="_blank"
                   rel="noreferrer noopener"
                   className="btn btn-primary"

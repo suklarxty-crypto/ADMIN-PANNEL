@@ -118,13 +118,13 @@ export default function TermsPage() {
 
           <h2>12. Contact</h2>
           <p>
-            For questions about these terms, use the project repository:{" "}
+            For questions about these terms, visit:{" "}
             <a
-              href="https://github.com/anshaftofficial/anshaftofficial"
+              href="https://anshaftofficial.github.io/"
               target="_blank"
               rel="noreferrer noopener"
             >
-              github.com/anshaftofficial/anshaftofficial
+              anshaftofficial.github.io
             </a>
             .
           </p>

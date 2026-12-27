@@ -134,13 +134,13 @@ export default function PrivacyPage() {
 
           <h2>11. Contact</h2>
           <p>
-            Questions about this policy can be raised through the project repository:{" "}
+            Questions about this policy can be raised at:{" "}
             <a
-              href="https://github.com/anshaftofficial/anshaftofficial"
+              href="https://anshaftofficial.github.io/"
               target="_blank"
               rel="noreferrer noopener"
             >
-              github.com/anshaftofficial/anshaftofficial
+              anshaftofficial.github.io
             </a>
             . For the terms of use, see <Link href="/terms">Terms &amp; conditions</Link>.
           </p>

@@ -31,23 +31,13 @@ export function SiteFooter() {
             <p className="footer-heading">Project</p>
             <div className="footer-links">
               <a
-                href="https://github.com/anshaftofficial/anshaftofficial"
+                href="https://anshaftofficial.github.io/"
                 target="_blank"
                 rel="noreferrer noopener"
                 className="footer-github"
               >
                 <GithubIcon size={14} />
                 GitHub
-                <ArrowUpRight size={12} />
-              </a>
-              <a
-                href="https://anshaftofficial.github.io/"
-                target="_blank"
-                rel="noreferrer noopener"
-                className="footer-github"
-              >
-                <span aria-hidden="true" style={{ fontSize: 13, lineHeight: 1 }}>◎</span>
-                Website
                 <ArrowUpRight size={12} />
               </a>
               <span style={{ fontSize: 12, lineHeight: 1.6, color: "var(--color-muted)" }}>

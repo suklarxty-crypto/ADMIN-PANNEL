@@ -120,6 +120,8 @@ input {
 
 button {
   cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 
 :focus-visible {
@@ -351,6 +353,8 @@ button {
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
   transition: transform 160ms ease, background 160ms ease, color 160ms ease,
     border-color 160ms ease, box-shadow 160ms ease;
 }

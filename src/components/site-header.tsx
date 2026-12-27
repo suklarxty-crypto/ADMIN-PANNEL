@@ -112,7 +112,7 @@ export function SiteHeader() {
           <ThemeToggle />
           <a
             className="icon-button"
-            href="https://github.com/anshaftofficial/anshaftofficial"
+            href="https://anshaftofficial.github.io/"
             target="_blank"
             rel="noreferrer noopener"
             aria-label="AFT on GitHub"
@@ -223,7 +223,7 @@ export function SiteHeader() {
             ))}
             <a
               className="nav-link"
-              href="https://github.com/anshaftofficial/anshaftofficial"
+              href="https://anshaftofficial.github.io/"
               target="_blank"
               rel="noreferrer noopener"
               onClick={() => setOpen(false)}
