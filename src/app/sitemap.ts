@@ -4,10 +4,16 @@ import { SITE_URL } from "@/lib/config";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
-  return ["", "/lookup", "/about", "/privacy", "/terms"].map((path) => ({
-    url: `${SITE_URL}${path}`,
+  const pages: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
+    { path: "", priority: 1, changeFrequency: "weekly" },
+    { path: "/about", priority: 0.8, changeFrequency: "monthly" },
+    { path: "/privacy", priority: 0.5, changeFrequency: "yearly" },
+    { path: "/terms", priority: 0.5, changeFrequency: "yearly" },
+  ];
+  return pages.map((page) => ({
+    url: `${SITE_URL}${page.path}`,
     lastModified: now,
-    changeFrequency: path === "" ? "weekly" : "monthly",
-    priority: path === "" ? 1 : path === "/lookup" ? 0.9 : 0.5,
+    changeFrequency: page.changeFrequency,
+    priority: page.priority,
   }));
 }

@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   description:
     "Check Indian vehicle registration details for free. Enter a registration number to view maker, model, fuel, RTO, status and compliance information.",
   alternates: { canonical: "/lookup" },
+  robots: { index: false, follow: true },
 };
 
 function LookupFallback() {
