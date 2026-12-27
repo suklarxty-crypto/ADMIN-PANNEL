@@ -50,10 +50,6 @@ export const metadata: Metadata = {
     description:
       "Free Indian vehicle lookup. Check maker, model, fuel, RTO, insurance, PUC and compliance details.",
   },
-  robots: { index: true, follow: true },
-  alternates: {
-    canonical: "/",
-  },
   verification: {
     google: "TWwPR9EHrFmkJAnSFB65E0GJTldFXG2swzGUfuqZenQ",
   },

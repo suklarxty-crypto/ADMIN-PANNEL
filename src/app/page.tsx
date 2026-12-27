@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -26,6 +27,11 @@ import { FieldIcon } from "@/components/field-icon";
 import { GithubIcon } from "@/components/github-icon";
 import { HeroSearch } from "@/components/hero-search";
 import { Reveal } from "@/components/reveal";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  robots: { index: true, follow: true },
+};
 
 const recordFields = [
   { icon: CarFront, title: "Maker & model", copy: "Manufacturer, model name, body type and vehicle class." },
