@@ -992,6 +992,131 @@ body.nav-open .nav-toggle span:nth-child(3) {
   transform: rotate(45deg);
 }
 
+/* Page hero (subpages) */
+
+.page-hero {
+  position: relative;
+  padding: 172px 0 8px;
+}
+
+.page-hero + .section {
+  padding-top: clamp(40px, 5vw, 66px);
+}
+
+.page-hero__title {
+  margin-bottom: 18px;
+  color: #f4fff6;
+  font-size: clamp(2.2rem, 5vw, 3.9rem);
+  font-weight: 600;
+  letter-spacing: -0.042em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.page-hero__lead {
+  max-width: 66ch;
+  color: var(--muted);
+  font-size: clamp(0.98rem, 1.25vw, 1.05rem);
+  line-height: 1.72;
+}
+
+.page-hero__crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  color: var(--muted-2);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.page-hero__crumbs a {
+  color: var(--green);
+  transition: opacity 0.2s ease;
+}
+
+.page-hero__crumbs a:hover {
+  opacity: 0.75;
+}
+
+.page-hero__crumbs span {
+  opacity: 0.55;
+}
+
+.section-head__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  color: var(--green);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: gap 0.25s var(--ease), opacity 0.2s ease;
+}
+
+.section-head__link:hover {
+  gap: 12px;
+  opacity: 0.82;
+}
+
+.section-head__link svg {
+  width: 14px;
+  height: 14px;
+}
+
+.page-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.page-links a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: rgba(7, 14, 10, 0.54);
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s var(--ease);
+}
+
+.page-links a:hover {
+  border-color: rgba(0, 255, 65, 0.3);
+  background: rgba(9, 20, 13, 0.78);
+  transform: translateY(-2px);
+}
+
+.page-links svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  color: var(--green);
+}
+
+.page-links span {
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .page-hero {
+    padding-top: 130px;
+  }
+
+  .page-links {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Sections */
 
 .section {
